@@ -1,0 +1,179 @@
+{
+  "toa-index": 4,
+  "name": "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+  "prefix": "ckt",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "32713a799dc89e8848ccf1ff0bba54ecf4b318557310ba207897cc4a552057f4",
+  "manifest": {
+    "toa": 1,
+    "type": "ckt",
+    "title": "CMOS inverter of two transistors",
+    "description": "Two transistors of made-up models, with a drawing in RNL.",
+    "tags": [
+      "demo"
+    ],
+    "author": "Gazettoa",
+    "license": "CC0-1.0",
+    "dependencies": {
+      "toa": [
+        "ifc_3a6972adcc7443ad33bc1762a27d22fea207cb43"
+      ],
+      "file": [
+        {
+          "file": "demo-devices.spice",
+          "match": [
+            "Gazettoa demo devices 1.0"
+          ]
+        }
+      ]
+    }
+  },
+  "type_file": {
+    "ifc": "ifc_3a6972adcc7443ad33bc1762a27d22fea207cb43",
+    "subckt": "inv",
+    "form": "transistor",
+    "process": "demo",
+    "files": {
+      "netlist": [
+        "inv.sp"
+      ]
+    }
+  },
+  "title": "CMOS inverter of two transistors",
+  "references": [
+    {
+      "name": "ifc_3a6972adcc7443ad33bc1762a27d22fea207cb43",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "ckt.yaml",
+      "size": 120,
+      "blob": "edf4de676e1955537a22cc995d7889ae4d6b3751",
+      "sha256": "e7c077e471795e0888d5ddfbd86daa10fccabde9f74b31dbedac5c1c50cb4705"
+    },
+    {
+      "path": "inv.sp",
+      "size": 2313,
+      "blob": "d1def33dc18adee3dd3bd19f7e6d2ef7ec4826fd",
+      "sha256": "bee2999137fcfe4c67a6abf7548a472ae54baa667a5474ba4be47f2e3e55df50"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 322,
+      "blob": "46a08dfa3166b32c6347c8d42a89870579c16b82",
+      "sha256": "6f1f71393c7c140d392c9ef500f82003915dd2bbde0cc0c49dd17b56161c1c32"
+    }
+  ],
+  "locations": [
+    {
+      "library": "gaze-demo",
+      "path": "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [
+        {
+          "file": "20261121-demo-tsa.tsr",
+          "kind": "rfc3161",
+          "size": 1023
+        }
+      ],
+      "source_list": "ckt_9f227c103d41762edbad53959c0c93da613c48d0.source.jsonl",
+      "label": "inv/cmos.g1",
+      "latest": false
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [
+      {
+        "object": "ckt_8bc59d67ebfec9a6c41114215e8120b3cd9a4278",
+        "author": "A. N. Other",
+        "basis": "library",
+        "files": [
+          [
+            "inv.sp",
+            "inv.sp"
+          ]
+        ],
+        "library": "gaze-demo"
+      }
+    ],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [
+    {
+      "name": "ckt_984cc8715f028a1ac82828c67c0ad4d3412bddb9",
+      "at": "toa.yaml:dependencies/toa/1"
+    },
+    {
+      "name": "evd_0df96c45330eb5d867dd623bedec46fa05643451",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "evd_54505fe88242c7e690f964c65a512b5fb75b62d5",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "evd_9a9e770de867f9ff8e3bc8c8f443dd9481e9d921",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "evd_dcd889fea48326db20bed654aecb9506092c60c6",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "evd_f5d70427351c526de864bde244a892cfbc194b73",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "lib_08d26b43a714f17e72f18a59fd08fddc7925b0f8",
+      "at": "toa.yaml:dependencies/toa/4"
+    },
+    {
+      "name": "tpl_a658a368e91f2a0c90b64ee032a833251f71070f",
+      "at": "toa.yaml:dependencies/toa/1"
+    }
+  ],
+  "referenced_by": [
+    {
+      "name": "ckt_68de2f049080bb629c2a547c08be945983192ee6",
+      "at": "toa.yaml:references/toa/0"
+    },
+    {
+      "name": "ckt_aa592d621c3b567f93f2c735b1c607715824683a",
+      "at": "toa.yaml:references/toa/0"
+    }
+  ],
+  "base_by": [
+    "ckt_e5cf289acbc51279600c8eea0b3e01d34efbb770"
+  ],
+  "newer": [
+    {
+      "name": "ckt_e5cf289acbc51279600c8eea0b3e01d34efbb770",
+      "marked_by": [
+        "gaze-demo"
+      ],
+      "together": [
+        "gaze-demo"
+      ],
+      "dependencies_changed": false
+    }
+  ]
+}

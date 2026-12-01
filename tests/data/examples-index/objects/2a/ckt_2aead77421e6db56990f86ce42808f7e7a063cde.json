@@ -1,0 +1,114 @@
+{
+  "toa-index": 4,
+  "name": "ckt_2aead77421e6db56990f86ce42808f7e7a063cde",
+  "prefix": "ckt",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "0533d2b2932b364a16210c9c772f77bda5b1e78108370ae1fc19d5f52df288ad",
+  "manifest": {
+    "toa": 1,
+    "type": "ckt",
+    "title": "The StrongARM latch with switches that cut kickback to the inputs",
+    "license": "CC0-1.0",
+    "author": "Chen Wei",
+    "dependencies": {
+      "toa": [
+        "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb"
+      ],
+      "file": [
+        {
+          "file": "devices.cdl",
+          "match": [
+            "example devices 1.0"
+          ]
+        }
+      ]
+    },
+    "references": {
+      "toa": [
+        {
+          "object": "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e",
+          "note": "the latch this one changes"
+        }
+      ]
+    }
+  },
+  "type_file": {
+    "ifc": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+    "subckt": "strongarm_comp",
+    "form": "transistor",
+    "process": "example",
+    "files": {
+      "netlist": [
+        "strongarm_comp.scs"
+      ]
+    }
+  },
+  "title": "The StrongARM latch with switches that cut kickback to the inputs",
+  "references": [
+    {
+      "name": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    },
+    {
+      "name": "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e",
+      "at": "toa.yaml:references/toa/0",
+      "kind": "reference"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "ckt.yaml",
+      "size": 146,
+      "blob": "4b37b52992c6ed8fb14d2613a435662d16d5a296",
+      "sha256": "c52d94e0c3b8b30a8affee82ecb80765c8e4864b05ddd1e12b1e99392c0d40c4"
+    },
+    {
+      "path": "strongarm_comp.scs",
+      "size": 834,
+      "blob": "b0227e421734216513c43e1f7bbb555082ea6f69",
+      "sha256": "292bfd1bede0856358d35beb14b1fdb60e93963a34c0d9faa4f259cfd233c157"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 370,
+      "blob": "936a27be45ea23251b20524c5cb5a9e1c5129333",
+      "sha256": "740b6bc26b8a38c222a3143e898a5ae0ba0ad6cd4f41b24378fbb14dab42ebb5"
+    }
+  ],
+  "locations": [
+    {
+      "library": "official-chen",
+      "path": "ckt_2aead77421e6db56990f86ce42808f7e7a063cde",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "ckt_2aead77421e6db56990f86ce42808f7e7a063cde.source.jsonl",
+      "label": "strongarm-comp/lowkick.g1",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

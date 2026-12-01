@@ -26,8 +26,8 @@ jobs:
         run: |
           sh scripts/install-tool.sh "$RNL_URL" "$RNL_SHA256" rnl "$RUNNER_TEMP/bin"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - name: The text given to the RNL viewer (Node)
-        run: node --test tests/viewer_text.test.mjs
+      - name: The text given to the RNL viewer, and Monte Carlo records on the page (Node)
+        run: node --test tests/viewer_text.test.mjs tests/mc.test.mjs
       - name: Tests of the builder
         run: python3 -m unittest discover -s tests -v
       - name: The state of each translation (reported; a missing one never fails)

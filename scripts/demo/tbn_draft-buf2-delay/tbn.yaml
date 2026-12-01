@@ -1,0 +1,16 @@
+ifc: ifc_draft-buf2
+socket: buf2
+probes:
+- {name: stage1, description: The output of the first inverter inside the buffer}
+files:
+  netlist: [tb.sp]
+simulators:
+- {name: ngspice, version: '44.2', flags: ['-b']}
+analyze: {entry: analyze.py, python: '>=3.10', results: nutascii}
+metrics:
+- {id: tpd, unit: s, better: lower, tolerance: {rel: 5.0e-2}, description: Delay from the input rising to the output rising}
+- {id: tpd1, unit: s, better: lower, tolerance: {rel: 5.0e-2}, description: Delay from the input rising to the probe stage1 falling}
+parameters:
+  vdd: {unit: V, description: Supply voltage, default: 1.8}
+options:
+  temp: {description: Temperature in degrees Celsius, default: 27}

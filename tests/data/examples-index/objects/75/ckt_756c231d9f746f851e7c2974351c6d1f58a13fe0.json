@@ -1,0 +1,131 @@
+{
+  "toa-index": 4,
+  "name": "ckt_756c231d9f746f851e7c2974351c6d1f58a13fe0",
+  "prefix": "ckt",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [
+    {
+      "level": "info",
+      "code": "I_EXTERNAL_DEP",
+      "message": "depends on ckt_32f0677da570d11605bfc8af17b78ef37775b955, which is not in this library",
+      "path": "ckt_756c231d9f746f851e7c2974351c6d1f58a13fe0/toa.yaml:dependencies/toa/1",
+      "spec": "6.4",
+      "library": "alice"
+    },
+    {
+      "level": "info",
+      "code": "I_EXTERNAL_DEP",
+      "message": "depends on ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb, which is not in this library",
+      "path": "ckt_756c231d9f746f851e7c2974351c6d1f58a13fe0/toa.yaml:dependencies/toa/0",
+      "spec": "6.4",
+      "library": "alice"
+    }
+  ],
+  "sha256": "ae8a4ea3d5c421018eea466b675ceca4a9aa52806aaaba4b141d1ffc82e5db54",
+  "manifest": {
+    "toa": 1,
+    "type": "ckt",
+    "title": "StrongARM comparator built from Lee's dynamic latch, with the inputs swapped",
+    "license": "CC0-1.0",
+    "author": "Alice Zhang",
+    "base": "ckt_2ae5b68c15ab6ad54291fff4283c5516c96c242c",
+    "dependencies": {
+      "toa": [
+        "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+        "ckt_32f0677da570d11605bfc8af17b78ef37775b955"
+      ]
+    }
+  },
+  "type_file": {
+    "ifc": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+    "subckt": "strongarm_comp",
+    "form": "composition",
+    "uses": {
+      "dyn_latch_cmp": "ckt_32f0677da570d11605bfc8af17b78ef37775b955"
+    },
+    "files": {
+      "netlist": [
+        "strongarm_comp.scs"
+      ]
+    }
+  },
+  "title": "StrongARM comparator built from Lee's dynamic latch, with the inputs swapped",
+  "references": [
+    {
+      "name": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    },
+    {
+      "name": "ckt_32f0677da570d11605bfc8af17b78ef37775b955",
+      "at": "toa.yaml:dependencies/toa/1",
+      "kind": "dependency"
+    }
+  ],
+  "base": [
+    "ckt_2ae5b68c15ab6ad54291fff4283c5516c96c242c"
+  ],
+  "history": {
+    "listed": [
+      "ckt_2ae5b68c15ab6ad54291fff4283c5516c96c242c"
+    ],
+    "verified": [
+      "ckt_2ae5b68c15ab6ad54291fff4283c5516c96c242c"
+    ],
+    "declared": [],
+    "nearest": null,
+    "state": "verified",
+    "generation": 2,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "ckt.yaml",
+      "size": 198,
+      "blob": "a6885dc9587bbce6ce00d08ce76e7889a0c36f87",
+      "sha256": "b54df64caa38a5226a070030edf1264172ed7846eb1a4c8aa4381d388f11b8d1"
+    },
+    {
+      "path": "history.json",
+      "size": 74,
+      "blob": "714cc3fd6255a332da3bc9d3838356c7a4e69800",
+      "sha256": "cae311c668bd14d440bb75e47c03a580893511d611b4a2f47b72532274c4e3bf"
+    },
+    {
+      "path": "strongarm_comp.scs",
+      "size": 262,
+      "blob": "0934a1586199cd9fe1b041ac863e6d7dfdd80496",
+      "sha256": "ec61d3c6b8f7ad6322641c4c120a7ff81d637f20c7fc298305ab639bd2e774b2"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 308,
+      "blob": "c52f29e012938a2da4c8553ac3c46b54baf750e9",
+      "sha256": "437ac97bcbf0423cfedd1fcc38b03454e1215e195e7646180c9c560f8ea1f6ec"
+    }
+  ],
+  "locations": [
+    {
+      "library": "alice",
+      "path": "ckt_756c231d9f746f851e7c2974351c6d1f58a13fe0",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "ckt_756c231d9f746f851e7c2974351c6d1f58a13fe0.source.jsonl",
+      "label": "strongarm-comp/wrap-lee.g2",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

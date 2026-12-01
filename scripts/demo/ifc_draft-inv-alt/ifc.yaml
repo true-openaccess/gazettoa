@@ -1,0 +1,6 @@
+module: inv-alt
+pins:
+- {name: in, kind: digital, direction: in}
+- {name: out, kind: digital, direction: out}
+- {name: vdd, kind: supply}
+- {name: vss, kind: ground}

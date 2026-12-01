@@ -1,0 +1,123 @@
+{
+  "toa-index": 4,
+  "name": "ckt_32f0677da570d11605bfc8af17b78ef37775b955",
+  "prefix": "ckt",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "4dafb29ef7d7c548cc53511a18e3a1792d8fbf328f56c163376c49705d57b114",
+  "manifest": {
+    "toa": 1,
+    "type": "ckt",
+    "title": "A dynamic latch comparator with a wider input pair for less offset",
+    "license": "CC0-1.0",
+    "author": "Lee",
+    "base": "ckt_6ccf38f6d97ee6908763b83eac18e74521b1fafd",
+    "dependencies": {
+      "toa": [
+        "ifc_afe8e160fd6d950d8b1523099bab2640b4526e25"
+      ],
+      "file": [
+        {
+          "file": "devices.cdl",
+          "match": [
+            "example devices 1.0"
+          ]
+        }
+      ]
+    }
+  },
+  "type_file": {
+    "ifc": "ifc_afe8e160fd6d950d8b1523099bab2640b4526e25",
+    "subckt": "dyn_latch_cmp",
+    "form": "transistor",
+    "process": "example",
+    "files": {
+      "netlist": [
+        "dyn_latch_cmp.scs"
+      ]
+    }
+  },
+  "title": "A dynamic latch comparator with a wider input pair for less offset",
+  "references": [
+    {
+      "name": "ifc_afe8e160fd6d950d8b1523099bab2640b4526e25",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    }
+  ],
+  "base": [
+    "ckt_6ccf38f6d97ee6908763b83eac18e74521b1fafd"
+  ],
+  "history": {
+    "listed": [
+      "ckt_6ccf38f6d97ee6908763b83eac18e74521b1fafd"
+    ],
+    "verified": [],
+    "declared": [
+      "ckt_6ccf38f6d97ee6908763b83eac18e74521b1fafd"
+    ],
+    "nearest": null,
+    "state": "gap",
+    "generation": 2,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "ckt.yaml",
+      "size": 144,
+      "blob": "c69a93629abc213da16d2527e53154da55ddd7fa",
+      "sha256": "25f0927b601bd2b8248d15fdeaca8512e3d12faae95077c96c3506716f6508ca"
+    },
+    {
+      "path": "dyn_latch_cmp.scs",
+      "size": 518,
+      "blob": "7f6bcf118b97a76f878d967cc4e3d80e497ae19d",
+      "sha256": "7f8c235a63840b354d39225305ef0d15a390906eb6c2af30378b6fc5b2cc7161"
+    },
+    {
+      "path": "history.json",
+      "size": 74,
+      "blob": "087f90c44719f634b1ace63ba9553c5286e404bf",
+      "sha256": "589d5c6ce7693027311613372dcf6970e914be1f2c2905d8f2f768e74cc052ab"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 305,
+      "blob": "67bdafe1e55d215351e1f38d0ef4923d0ba7490c",
+      "sha256": "29f03851c055c334c7048595238704c37212ff12bcdc3b26da6ade74b081ba9c"
+    }
+  ],
+  "locations": [
+    {
+      "library": "lee",
+      "path": "ckt_32f0677da570d11605bfc8af17b78ef37775b955",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "ckt_32f0677da570d11605bfc8af17b78ef37775b955.source.jsonl",
+      "label": "dyn-latch-cmp/lee.g2",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [
+    {
+      "name": "ckt_2ae5b68c15ab6ad54291fff4283c5516c96c242c",
+      "at": "toa.yaml:dependencies/toa/1"
+    },
+    {
+      "name": "ckt_756c231d9f746f851e7c2974351c6d1f58a13fe0",
+      "at": "toa.yaml:dependencies/toa/1"
+    }
+  ],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

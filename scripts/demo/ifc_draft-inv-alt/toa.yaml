@@ -1,0 +1,5 @@
+toa: 1
+type: ifc
+title: Inverter, its pins named in and out
+description: The inverter of inv under other names of its pins, as another library writes it.
+license: CC0-1.0

@@ -1,0 +1,5 @@
+toa: 1
+type: ifc
+title: Buffer of two inverters
+description: Two inverters in a row; its circuit is made of the circuit of inv.
+license: CC0-1.0

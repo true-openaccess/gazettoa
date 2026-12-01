@@ -1,0 +1,15 @@
+kind: sim
+dut: $(ckt_draft-cmos)
+tbn: $(tbn_draft-inv-char)
+test: char/cmos/tt/room
+conditions:
+  parameters: {vdd: 1.8}
+  options: {temp: 27}
+  models:
+  - {file: demo.lib, section: tt}
+environment:
+  simulator: {name: ngspice, version: '44.2', command: ngspice -b input.sp -r results/results.raw}
+  analysis: {python: '3.12.3'}
+metrics:
+  tpd: 3.24e-11
+  power: 4.1e-6

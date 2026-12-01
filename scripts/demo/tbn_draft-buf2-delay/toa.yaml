@@ -1,0 +1,9 @@
+toa: 1
+type: tbn
+title: Delay of each stage, driving a fan-out of four
+description: Watches the probe stage1, the output of the first inverter, to split the delay of the buffer between its two stages.
+author: Gazettoa
+license: CC0-1.0
+dependencies:
+  toa:
+  - ifc_draft-buf2

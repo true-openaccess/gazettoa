@@ -1,0 +1,8 @@
+toa: 1
+type: tbn
+title: Delay and power, driving a fan-out of four
+author: Gazettoa
+license: CC0-1.0
+dependencies:
+  toa:
+  - ifc_draft-inv

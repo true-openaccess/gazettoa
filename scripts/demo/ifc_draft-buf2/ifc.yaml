@@ -1,0 +1,6 @@
+module: buf2
+pins:
+- {name: a, kind: digital, direction: in}
+- {name: "y", kind: digital, direction: out}
+- {name: vdd, kind: supply}
+- {name: vss, kind: ground}

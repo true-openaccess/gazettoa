@@ -1,0 +1,169 @@
+{
+  "toa-index": 4,
+  "name": "evd_54505fe88242c7e690f964c65a512b5fb75b62d5",
+  "prefix": "evd",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "acfc768e0e5a5b8c095d2a021caeadbdf573fd35ee264c4f21dcc071945af240",
+  "manifest": {
+    "toa": 1,
+    "type": "evd",
+    "title": "Inverter delay and power, char/cmos/tt-mc/room/mc20",
+    "author": "Gazettoa",
+    "license": "CC0-1.0",
+    "dependencies": {
+      "toa": [
+        "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+        "tbn_bbc6b51eaa201c1c3a535095f589d821d0b468ff"
+      ],
+      "file": [
+        {
+          "file": "demo.lib",
+          "match": [
+            "Gazettoa demo models 1.0"
+          ]
+        }
+      ]
+    },
+    "references": {
+      "toa": [
+        "tpl_a658a368e91f2a0c90b64ee032a833251f71070f"
+      ]
+    }
+  },
+  "type_file": {
+    "kind": "mc",
+    "dut": "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+    "tbn": "tbn_bbc6b51eaa201c1c3a535095f589d821d0b468ff",
+    "test": "char/cmos/tt-mc/room/mc20",
+    "conditions": {
+      "parameters": {
+        "vdd": 1.8
+      },
+      "options": {
+        "temp": 27
+      },
+      "models": [
+        {
+          "file": "demo.lib",
+          "section": "tt_mm"
+        }
+      ],
+      "statistics": {
+        "method": "mismatch",
+        "sampling": "random",
+        "points": 20,
+        "seed": 7,
+        "first": 11,
+        "last": 20,
+        "mode": "each"
+      }
+    },
+    "environment": {
+      "simulator": {
+        "name": "ngspice",
+        "version": "44.2",
+        "command": "ngspice -b input.sp -r results/results.raw"
+      },
+      "analysis": {
+        "python": "3.12.3"
+      }
+    },
+    "metrics": {
+      "tpd": {
+        "n": 9,
+        "failed": 1,
+        "mean": 3.1986e-11,
+        "sigma": 2.2636918407769195e-12,
+        "min": 3.001e-11,
+        "max": 3.7084e-11
+      },
+      "power": {
+        "n": 10,
+        "failed": 0,
+        "mean": 4.08062496e-6,
+        "sigma": 1.0455825909346436e-7,
+        "min": 3.8960766e-6,
+        "max": 4.2016866e-6
+      }
+    },
+    "evidence": [
+      {
+        "path": "evidence/samples.csv",
+        "format": "table"
+      }
+    ]
+  },
+  "title": "Inverter delay and power, char/cmos/tt-mc/room/mc20",
+  "references": [
+    {
+      "name": "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    },
+    {
+      "name": "tbn_bbc6b51eaa201c1c3a535095f589d821d0b468ff",
+      "at": "toa.yaml:dependencies/toa/1",
+      "kind": "dependency"
+    },
+    {
+      "name": "tpl_a658a368e91f2a0c90b64ee032a833251f71070f",
+      "at": "toa.yaml:references/toa/0",
+      "kind": "reference"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "evd.yaml",
+      "size": 792,
+      "blob": "3171aeb906b43498e28c0523066c6d2adce95787",
+      "sha256": "1d6d651ea9b3c158630bbfbae651473ff79e212863936032892ae97d78cab2f4"
+    },
+    {
+      "path": "evidence/samples.csv",
+      "size": 284,
+      "blob": "d3af2d33d4753ddc412dd7b7ae3c6c4d2ae60957",
+      "sha256": "bc069b02e89d171eb8cdeeb826390bb9e2c5bf06a68e6db9ce3ca11472768a10"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 363,
+      "blob": "7aa7f03e9e8b492da82eb06944e6fc40cecf953c",
+      "sha256": "6704326830871eb5a32de31f2fc815c561c7b949d4791d65a4900747f5bb94d4"
+    }
+  ],
+  "locations": [
+    {
+      "library": "gaze-demo",
+      "path": "evd_54505fe88242c7e690f964c65a512b5fb75b62d5",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "evd_54505fe88242c7e690f964c65a512b5fb75b62d5.source.jsonl",
+      "label": "inv/20261120T0900Z-cmos-mc-b",
+      "latest": false
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

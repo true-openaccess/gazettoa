@@ -1,0 +1,134 @@
+{
+  "toa-index": 4,
+  "name": "evd_9a9e770de867f9ff8e3bc8c8f443dd9481e9d921",
+  "prefix": "evd",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "f89ee4b6bc75f42ce3fb13a8be9fed9a647977653f09cfba4da715c31ad2fdc7",
+  "manifest": {
+    "toa": 1,
+    "type": "evd",
+    "title": "Inverter delay and power, char/cmos/tt/room",
+    "author": "Gazettoa",
+    "license": "CC0-1.0",
+    "dependencies": {
+      "toa": [
+        "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+        "tbn_bbc6b51eaa201c1c3a535095f589d821d0b468ff"
+      ],
+      "file": [
+        {
+          "file": "demo.lib",
+          "match": [
+            "Gazettoa demo models 1.0"
+          ]
+        }
+      ]
+    },
+    "references": {
+      "toa": [
+        "tpl_a658a368e91f2a0c90b64ee032a833251f71070f"
+      ]
+    }
+  },
+  "type_file": {
+    "kind": "sim",
+    "dut": "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+    "tbn": "tbn_bbc6b51eaa201c1c3a535095f589d821d0b468ff",
+    "test": "char/cmos/tt/room",
+    "conditions": {
+      "parameters": {
+        "vdd": 1.8
+      },
+      "options": {
+        "temp": 27
+      },
+      "models": [
+        {
+          "file": "demo.lib",
+          "section": "tt"
+        }
+      ]
+    },
+    "environment": {
+      "simulator": {
+        "name": "ngspice",
+        "version": "44.2",
+        "command": "ngspice -b input.sp -r results/results.raw"
+      },
+      "analysis": {
+        "python": "3.12.3"
+      }
+    },
+    "metrics": {
+      "tpd": 3.31e-11,
+      "power": 4.6e-6
+    }
+  },
+  "title": "Inverter delay and power, char/cmos/tt/room",
+  "references": [
+    {
+      "name": "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    },
+    {
+      "name": "tbn_bbc6b51eaa201c1c3a535095f589d821d0b468ff",
+      "at": "toa.yaml:dependencies/toa/1",
+      "kind": "dependency"
+    },
+    {
+      "name": "tpl_a658a368e91f2a0c90b64ee032a833251f71070f",
+      "at": "toa.yaml:references/toa/0",
+      "kind": "reference"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "evd.yaml",
+      "size": 421,
+      "blob": "2a3718dc6fcf001aa495ede9cc42e2aadd74edb1",
+      "sha256": "0a910091e680863cc1c8f7276a32882e8824e15b95615173211ec791aa503d53"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 355,
+      "blob": "ce352c9c5cc27c556e071780dd19309014cd40b2",
+      "sha256": "deccd30f30d4a5e009f055bd011fdf2b8ee68b17b857a8b9c0218d6dbc027324"
+    }
+  ],
+  "locations": [
+    {
+      "library": "gaze-demo",
+      "path": "evd_9a9e770de867f9ff8e3bc8c8f443dd9481e9d921",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "evd_9a9e770de867f9ff8e3bc8c8f443dd9481e9d921.source.jsonl",
+      "label": "inv/20261120T0900Z-cmos-b",
+      "latest": false
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

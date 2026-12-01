@@ -1,0 +1,118 @@
+{
+  "toa-index": 4,
+  "name": "ckt_8bc59d67ebfec9a6c41114215e8120b3cd9a4278",
+  "prefix": "ckt",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:06Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "52ac74808e02159882ba8d4a4df1c0eb88d34a1fc16c1767fb2c1ebe7da9e22c",
+  "manifest": {
+    "toa": 1,
+    "type": "ckt",
+    "title": "CMOS inverter of two transistors",
+    "description": "The netlist of cmos copied byte for byte under another author, without base or references. It is published a day after the others, and the site marks it - same files, lineage not declared (decision B35).",
+    "tags": [
+      "demo"
+    ],
+    "author": "A. N. Other",
+    "license": "CC0-1.0",
+    "dependencies": {
+      "toa": [
+        "ifc_3a6972adcc7443ad33bc1762a27d22fea207cb43"
+      ],
+      "file": [
+        {
+          "file": "demo-devices.spice",
+          "match": [
+            "Gazettoa demo devices 1.0"
+          ]
+        }
+      ]
+    }
+  },
+  "type_file": {
+    "ifc": "ifc_3a6972adcc7443ad33bc1762a27d22fea207cb43",
+    "subckt": "inv",
+    "form": "transistor",
+    "process": "demo",
+    "files": {
+      "netlist": [
+        "inv.sp"
+      ]
+    }
+  },
+  "title": "CMOS inverter of two transistors",
+  "references": [
+    {
+      "name": "ifc_3a6972adcc7443ad33bc1762a27d22fea207cb43",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "ckt.yaml",
+      "size": 120,
+      "blob": "edf4de676e1955537a22cc995d7889ae4d6b3751",
+      "sha256": "e7c077e471795e0888d5ddfbd86daa10fccabde9f74b31dbedac5c1c50cb4705"
+    },
+    {
+      "path": "inv.sp",
+      "size": 2313,
+      "blob": "d1def33dc18adee3dd3bd19f7e6d2ef7ec4826fd",
+      "sha256": "bee2999137fcfe4c67a6abf7548a472ae54baa667a5474ba4be47f2e3e55df50"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 471,
+      "blob": "ce5d09ed8dec522202e5d41459424a54f3c5cb94",
+      "sha256": "501538102195144fd015d2a26ac62e47f32e351a53ab5538e8284e0d989553e8"
+    }
+  ],
+  "locations": [
+    {
+      "library": "gaze-demo",
+      "path": "ckt_8bc59d67ebfec9a6c41114215e8120b3cd9a4278",
+      "first_seen": "2026-11-30T08:22:06Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "ckt_8bc59d67ebfec9a6c41114215e8120b3cd9a4278.source.jsonl",
+      "label": "inv/cmos-copy.g1",
+      "latest": false
+    }
+  ],
+  "same_files": {
+    "earlier": [
+      {
+        "object": "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+        "author": "Gazettoa",
+        "basis": "library",
+        "files": [
+          [
+            "inv.sp",
+            "inv.sp"
+          ]
+        ],
+        "library": "gaze-demo"
+      }
+    ],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

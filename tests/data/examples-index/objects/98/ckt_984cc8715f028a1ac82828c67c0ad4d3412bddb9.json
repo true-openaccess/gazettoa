@@ -1,0 +1,114 @@
+{
+  "toa-index": 4,
+  "name": "ckt_984cc8715f028a1ac82828c67c0ad4d3412bddb9",
+  "prefix": "ckt",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "33ff0230481fd85d18a628dd755ac309fe3f9b33eb374d73254e7d9fe0944c6a",
+  "manifest": {
+    "toa": 1,
+    "type": "ckt",
+    "title": "Buffer of two CMOS inverters",
+    "description": "Two instances of the circuit cmos, drawn with the symbol of the interface inv.",
+    "tags": [
+      "demo"
+    ],
+    "author": "Gazettoa",
+    "license": "CC0-1.0",
+    "dependencies": {
+      "toa": [
+        "ifc_b9900b8810c1d33910bc34b07096d224093ae4ee",
+        "ckt_9f227c103d41762edbad53959c0c93da613c48d0"
+      ]
+    }
+  },
+  "type_file": {
+    "ifc": "ifc_b9900b8810c1d33910bc34b07096d224093ae4ee",
+    "subckt": "buf2",
+    "form": "composition",
+    "files": {
+      "netlist": [
+        "buf2.sp"
+      ]
+    },
+    "uses": {
+      "inv": "ckt_9f227c103d41762edbad53959c0c93da613c48d0"
+    }
+  },
+  "title": "Buffer of two CMOS inverters",
+  "references": [
+    {
+      "name": "ifc_b9900b8810c1d33910bc34b07096d224093ae4ee",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    },
+    {
+      "name": "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+      "at": "toa.yaml:dependencies/toa/1",
+      "kind": "dependency"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "buf2.sp",
+      "size": 2598,
+      "blob": "baeb53fdd608e0e9802d5362903d05fbd96b82fd",
+      "sha256": "ebf416eb8cc265abb7b4dd2bde1b9196699499a974b3480eafc4ec2034915851"
+    },
+    {
+      "path": "ckt.yaml",
+      "size": 167,
+      "blob": "4c398124514e1a679e708a0281fda321b809cfac",
+      "sha256": "de36d4bc40906628f2c9c70194dab6f5c9e7097fb3b81b68616260342c5b82de"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 311,
+      "blob": "db261568291816dda54cef3483eaa0b7d7c99166",
+      "sha256": "648bf01de308b402a566ac7cc240adf9ff771c76ab3f9cad0fb155b05b02d24c"
+    }
+  ],
+  "locations": [
+    {
+      "library": "gaze-demo",
+      "path": "ckt_984cc8715f028a1ac82828c67c0ad4d3412bddb9",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "ckt_984cc8715f028a1ac82828c67c0ad4d3412bddb9.source.jsonl",
+      "label": "buf2/two-inv.g1",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [
+    {
+      "name": "evd_924f20adeddf33d1269b164a6cee411890deb7fe",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "lib_08d26b43a714f17e72f18a59fd08fddc7925b0f8",
+      "at": "toa.yaml:dependencies/toa/8"
+    }
+  ],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

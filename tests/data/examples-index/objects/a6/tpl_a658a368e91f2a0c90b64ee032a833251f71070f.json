@@ -1,0 +1,263 @@
+{
+  "toa-index": 4,
+  "name": "tpl_a658a368e91f2a0c90b64ee032a833251f71070f",
+  "prefix": "tpl",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "14d11ba4bb4c85da4197e2e834b5c4200ccd79f7f19e2438034884302b6def7a",
+  "manifest": {
+    "toa": 1,
+    "type": "tpl",
+    "title": "Inverter delay and power",
+    "description": "The circuits of inv, at the nominal supply and a low one, with the delay and power each must reach; and a Monte Carlo run of cmos.",
+    "author": "Gazettoa",
+    "license": "CC0-1.0",
+    "dependencies": {
+      "toa": [
+        "tbn_bbc6b51eaa201c1c3a535095f589d821d0b468ff",
+        "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+        "ckt_e5cf289acbc51279600c8eea0b3e01d34efbb770",
+        "ckt_aa592d621c3b567f93f2c735b1c607715824683a",
+        "ckt_68de2f049080bb629c2a547c08be945983192ee6"
+      ],
+      "file": [
+        {
+          "file": "demo.lib",
+          "match": [
+            "Gazettoa demo models 1.0"
+          ]
+        }
+      ]
+    }
+  },
+  "type_file": {
+    "configs": {
+      "char": {
+        "tbn": "tbn_bbc6b51eaa201c1c3a535095f589d821d0b468ff"
+      },
+      "cmos": {
+        "dut": "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+        "requirements": {
+          "tpd": {
+            "max": 4e-11
+          },
+          "power": {
+            "max": 5e-6
+          }
+        }
+      },
+      "cmos-2": {
+        "dut": "ckt_e5cf289acbc51279600c8eea0b3e01d34efbb770",
+        "requirements": {
+          "tpd": {
+            "max": 3.5e-11
+          },
+          "power": {
+            "max": 5e-6
+          }
+        }
+      },
+      "cmos-x2": {
+        "dut": "ckt_aa592d621c3b567f93f2c735b1c607715824683a",
+        "requirements": {
+          "tpd": {
+            "max": 2.5e-11
+          },
+          "power": {
+            "max": 8e-6
+          }
+        }
+      },
+      "cmos-lp": {
+        "dut": "ckt_68de2f049080bb629c2a547c08be945983192ee6",
+        "requirements": {
+          "tpd": {
+            "max": 8e-11
+          },
+          "power": {
+            "max": 2.5e-6
+          }
+        }
+      },
+      "tt": {
+        "models": [
+          {
+            "file": "demo.lib",
+            "section": "tt"
+          }
+        ]
+      },
+      "tt-mc": {
+        "models": [
+          {
+            "file": "demo.lib",
+            "section": "tt_mm"
+          }
+        ]
+      },
+      "room": {
+        "options": {
+          "temp": 27
+        }
+      },
+      "low": {
+        "parameters": {
+          "vdd": 1.2
+        },
+        "requirements": {
+          "tpd": {
+            "max": 7e-11
+          },
+          "power": {
+            "max": 2e-6
+          }
+        }
+      },
+      "mc20": {
+        "statistics": {
+          "method": "mismatch",
+          "sampling": "random",
+          "points": 20,
+          "seed": 7
+        }
+      }
+    },
+    "tests": [
+      [
+        "char",
+        [
+          "cmos",
+          "cmos-2",
+          "cmos-x2",
+          "cmos-lp"
+        ],
+        "tt",
+        "room"
+      ],
+      [
+        "char",
+        "cmos",
+        "tt",
+        "room",
+        "low"
+      ],
+      [
+        "char",
+        "cmos",
+        "tt-mc",
+        "room",
+        "mc20"
+      ]
+    ]
+  },
+  "title": "Inverter delay and power",
+  "references": [
+    {
+      "name": "tbn_bbc6b51eaa201c1c3a535095f589d821d0b468ff",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    },
+    {
+      "name": "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+      "at": "toa.yaml:dependencies/toa/1",
+      "kind": "dependency"
+    },
+    {
+      "name": "ckt_e5cf289acbc51279600c8eea0b3e01d34efbb770",
+      "at": "toa.yaml:dependencies/toa/2",
+      "kind": "dependency"
+    },
+    {
+      "name": "ckt_aa592d621c3b567f93f2c735b1c607715824683a",
+      "at": "toa.yaml:dependencies/toa/3",
+      "kind": "dependency"
+    },
+    {
+      "name": "ckt_68de2f049080bb629c2a547c08be945983192ee6",
+      "at": "toa.yaml:dependencies/toa/4",
+      "kind": "dependency"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "toa.yaml",
+      "size": 559,
+      "blob": "ce262b688968fd7004e6c1dd6ea77c3cab14e8c1",
+      "sha256": "7c3aca597db31b2e74b8332632763d6808b5048528749db2f63deefcf5d91fab"
+    },
+    {
+      "path": "tpl.yaml",
+      "size": 1000,
+      "blob": "67364941f5a05b78dbae00792bd3b13e6dabe775",
+      "sha256": "0f766fbad7596f449d930f61617ce61f9d3884fd11519cae57b8f32104618d65"
+    }
+  ],
+  "locations": [
+    {
+      "library": "gaze-demo",
+      "path": "tpl_a658a368e91f2a0c90b64ee032a833251f71070f",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "tpl_a658a368e91f2a0c90b64ee032a833251f71070f.source.jsonl",
+      "label": "inv/char-plan.g1",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [
+    {
+      "name": "lib_08d26b43a714f17e72f18a59fd08fddc7925b0f8",
+      "at": "toa.yaml:dependencies/toa/11"
+    }
+  ],
+  "referenced_by": [
+    {
+      "name": "evd_0df96c45330eb5d867dd623bedec46fa05643451",
+      "at": "toa.yaml:references/toa/0"
+    },
+    {
+      "name": "evd_54505fe88242c7e690f964c65a512b5fb75b62d5",
+      "at": "toa.yaml:references/toa/0"
+    },
+    {
+      "name": "evd_82ed3b74ff40e56389bb14ae0fb655a32af20e1d",
+      "at": "toa.yaml:references/toa/0"
+    },
+    {
+      "name": "evd_8f00120659293d5fa1af8b1fefc7f8445da6d6a5",
+      "at": "toa.yaml:references/toa/0"
+    },
+    {
+      "name": "evd_9a9e770de867f9ff8e3bc8c8f443dd9481e9d921",
+      "at": "toa.yaml:references/toa/0"
+    },
+    {
+      "name": "evd_dcd889fea48326db20bed654aecb9506092c60c6",
+      "at": "toa.yaml:references/toa/0"
+    },
+    {
+      "name": "evd_f5d70427351c526de864bde244a892cfbc194b73",
+      "at": "toa.yaml:references/toa/0"
+    }
+  ],
+  "base_by": [],
+  "newer": []
+}

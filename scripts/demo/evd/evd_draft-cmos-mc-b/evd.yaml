@@ -1,0 +1,18 @@
+kind: mc
+dut: $(ckt_draft-cmos)
+tbn: $(tbn_draft-inv-char)
+test: char/cmos/tt-mc/room/mc20
+conditions:
+  parameters: {vdd: 1.8}
+  options: {temp: 27}
+  models:
+  - {file: demo.lib, section: tt_mm}
+  statistics: {method: mismatch, sampling: random, points: 20, seed: 7, first: 11, last: 20, mode: each}
+environment:
+  simulator: {name: ngspice, version: '44.2', command: ngspice -b input.sp -r results/results.raw}
+  analysis: {python: '3.12.3'}
+metrics:
+  tpd: {'n': 9, failed: 1, mean: 3.1986e-11, sigma: 2.2636918407769195e-12, min: 3.001e-11, max: 3.7084e-11}
+  power: {'n': 10, failed: 0, mean: 4.08062496e-06, sigma: 1.0455825909346436e-07, min: 3.8960766e-06, max: 4.2016866e-06}
+evidence:
+- {path: evidence/samples.csv, format: table}

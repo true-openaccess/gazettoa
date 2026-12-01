@@ -10,10 +10,10 @@ import { RNL_RECORD, textForViewer, fmtDate } from "../web/assets/core.js";
 
 const demo = new URL("../scripts/demo/", import.meta.url);
 const read = p => readFileSync(new URL(p, demo), "utf8");
-const BUF2 = read("ckt/buf2/two-inv.g1/ckt_draft-buf2-inv/buf2.sp");
-const INV = read("ckt/inv/cmos.g1/ckt_draft-inv-cmos/inv.sp");
-const INV_SYM = read("ifc/inv/ifc_draft-inv/symbol.rnl");
-const BUF2_SYM = read("ifc/buf2/ifc_draft-buf2/symbol.rnl");
+const BUF2 = read("ckt_draft-two-inv/buf2.sp");
+const INV = read("ckt_draft-cmos/inv.sp");
+const INV_SYM = read("ifc_draft-inv/symbol.rnl");
+const BUF2_SYM = read("ifc_draft-buf2/symbol.rnl");
 
 test("a symbol package the netlist uses goes after its header record, its USE-PACKAGE taken out", () => {
   const out = textForViewer(BUF2, {}, [{ ifc: "ifc_inv", text: INV_SYM }]);
@@ -55,7 +55,7 @@ test("RNL records are whole-line comments with @RNL after one space at most", ()
 });
 
 test("a header record of several lines, with the devices of a process, is kept as it is", () => {
-  // TOA keeps model cards out of an object (types/ckt, checks at sealing 3): @DEVICE gives the types
+  // TOA keeps model cards out of an object (TOA 13.4, item 3): @DEVICE gives the types
   assert.match(INV, /@DEVICE\(model="nch"/);
   assert.doesNotMatch(INV, /^\.model/m);
   assert.equal(textForViewer(INV, {}, [{ ifc: "ifc_inv", text: INV_SYM }]), INV);
@@ -130,46 +130,7 @@ test("the text with packages put in reads without errors in rnl", t => {
   }
 });
 
-// A circuit of the PLL test library as the Virtuoso converter writes it (tests/data/pll-subset,
-// scripts/pll_subset.py): a package of its own object by path, and the symbols of the interfaces
-// it uses, in the order the page passes them (its own interface, then those of uses).
-const pll = new URL("data/pll-subset/pll/", import.meta.url);
-const readPll = p => readFileSync(new URL(p, pll), "utf8");
-const CMP_DIR = "ckt/cmp-physical-v14-pdk110-54/pll.g1/ckt_2676eab4204171af41fa4f48a446d1d563e13b2b/";
-const CMP = readPll(CMP_DIR + "54_cmp_physical_v14.scs");
-const CMP_FILES = { "pll_semantics.rnl": readPll(CMP_DIR + "pll_semantics.rnl") };
-const CMP_SYMBOLS = [
-  ["ifc_90b6278770a1aec49ef5716afd4eb8e298bb326b", "cmp-physical-v14-pdk110-54"],
-  ["ifc_fb949e83c8b4b19b98c57d8fcbf49b8bb8f6fb84", "pll-inv-pdk110-55"],
-  ["ifc_c0dfe4e6bdb90696e0394568aa04a67a45ac6d4b", "pll-inv-pdk110-7"],
-].map(([ifc, dir]) => ({ ifc, text: readPll(`ifc/${dir}/${ifc}/symbol.rnl`) }));
-
-test("a circuit of the PLL library gets its own package and the symbols of the circuits it uses", () => {
-  const out = textForViewer(CMP, CMP_FILES, CMP_SYMBOLS);
-  assert.doesNotMatch(out, /@USE-PACKAGE\(name="(pll-semantics\/cmp_physical_v14_pdk110_54|pll-inv-pdk110-55-sym|pll-inv-pdk110-7-sym)"/);
-  assert.doesNotMatch(out, /@PACKAGE\(/);
-  assert.match(out, /@SELECT-INSTANCE\(model="pll_inv_pdk110_55"/);
-  assert.match(out, /@SELECT-INSTANCE\(model="pll_inv_pdk110_7"/);
-  assert.doesNotMatch(out, /\$COMPARATOR/, "the symbol of its own interface is not used by the netlist, so it is left out");
-  const sem = out.indexOf("the file pll_semantics.rnl of the object");
-  assert.ok(sem >= 0 && sem < out.indexOf("subckt cmp_physical_v14_pdk110_54"));
-});
-
-test("the circuit of the PLL library, with its packages put in, reads without errors in rnl", t => {
-  const probe = spawnSync("rnl", ["--version"], { encoding: "utf8" });
-  if (probe.error || probe.status !== 0) { t.skip("rnl is not on PATH"); return; }
-  const dir = mkdtempSync(join(tmpdir(), "gaze-viewer-"));
-  try {
-    const file = join(dir, "54_cmp_physical_v14.scs");
-    writeFileSync(file, textForViewer(CMP, CMP_FILES, CMP_SYMBOLS));
-    const r = spawnSync("rnl", ["check", file], { encoding: "utf8" });
-    assert.match(`${r.stdout}${r.stderr}`, /(^|\s)0 errors, 0 violations, 0 warnings/m, `${r.stdout}${r.stderr}`.slice(-2000));
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test("a date is shown as its day in UTC, like the dates of the builds", () => {
+test("a time is shown as its day in UTC, like every time of the site", () => {
   assert.equal(fmtDate("2026-11-24T04:29:19+08:00"), "2026-11-23");
   assert.equal(fmtDate("2026-11-23T20:00:00Z"), "2026-11-23");
   assert.equal(fmtDate("2026-11-24"), "2026-11-24");

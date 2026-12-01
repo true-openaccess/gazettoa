@@ -1,0 +1,15 @@
+kind: sim
+dut: $(ckt_draft-two-inv)
+tbn: $(tbn_draft-buf2-delay)
+probes: {stage1: mid}
+conditions:
+  parameters: {vdd: 1.8}
+  options: {temp: 27}
+  models:
+  - {file: demo.lib, section: tt}
+environment:
+  simulator: {name: ngspice, version: '44.2', command: ngspice -b input.sp -r results/results.raw}
+  analysis: {python: '3.12.3'}
+metrics:
+  tpd: 6.17e-11
+  tpd1: 2.96e-11

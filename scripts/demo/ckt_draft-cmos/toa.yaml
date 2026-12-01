@@ -1,0 +1,12 @@
+toa: 1
+type: ckt
+title: CMOS inverter of two transistors
+description: Two transistors of made-up models, with a drawing in RNL.
+tags: [demo]
+author: Gazettoa
+license: CC0-1.0
+dependencies:
+  toa:
+  - ifc_draft-inv
+  file:
+  - {file: demo-devices.spice, match: ['Gazettoa demo devices 1.0']}

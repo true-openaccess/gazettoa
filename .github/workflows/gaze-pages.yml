@@ -10,8 +10,10 @@
 # site is built in full: when something changed (a push always changes this repository's commit),
 # when something could not be read, so that the problem shows, and on a run by hand.
 #
-# Reading is incremental: the last index, the last site and toa's cache are kept in the Actions
-# cache, so a library whose commit did not move is skipped, and only new objects are read.
+# Reading is incremental: the last index, the last site and the bare clones git reads the commits
+# from are kept in the Actions cache, so toa reads only the objects new to a library, and git
+# fetches only new commits. The index reads no commits (TOA 8.3); the build reads with git which
+# commit first put each object into a library and whether it is signed (builder/gaze/commits.py).
 # It needs no secret and names no organisation: the site's address comes from GitHub Pages. A fork
 # that edits instance/ and sets Settings > Pages > Source to "GitHub Actions" gets its own site.
 name: Gazettoa site
@@ -42,18 +44,17 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # The reference tool toa has no release yet: it is built from its source, the repository
-  # TOA_REPO at the commit TOA_COMMIT (a full commit id), with the Rust version TOA_RUST. The
+  # The reference tool toa is built from its source: the repository TOA_REPO at the commit
+  # TOA_COMMIT (a full commit id; now that of toa v0.2.0), with the Rust version TOA_RUST. The
   # executable is kept in the Actions cache under the commit and the Rust version, so each is built
   # once. Until TOA_COMMIT is set, the build stops at the step that builds toa.
   TOA_REPO: https://github.com/true-openaccess/toa
-  TOA_COMMIT: "0a7d52180fa86bd30b44a6135c24dfe80303f7bb"
+  TOA_COMMIT: "48f661627c28682922024582fbda8c73dd20d95d"
   TOA_RUST: "1.97.1"
   TOA_BIN: ${{ github.workspace }}/.toa-bin
   # The RNL command, to draw the symbols of interfaces: a core release, pinned by SHA-256.
   RNL_URL: https://github.com/rich-netlist/rnl/releases/download/core-v0.6.2/rnl-x86_64-unknown-linux-musl.tar.gz
   RNL_SHA256: bba0575cd8c40d8973862e0d1740e4d860b9370aa14c3017005550de3d1415d7
-  TOA_CACHE: ${{ github.workspace }}/.work/toa-cache
 
 jobs:
   build:
@@ -62,7 +63,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - name: The last index, site and cache of toa
+      - name: The last index, site and clones of the libraries
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .work
@@ -70,8 +71,9 @@ jobs:
           restore-keys: gaze-
       # The site keeps records from build to build: when it first saw each object (seen.json, for
       # the evidence of time of decision B35), objects that left a library (changes.json) and what
-      # GitHub said of signed commits (signatures.json). When the cache is gone they are taken back from the site as published,
-      # or the record of when each object was first seen would start again.
+      # GitHub said of signed commits (signatures.json). When the cache is gone they are taken back
+      # from the site as published, or the record of when each object was first seen would start
+      # again: the index, built anew, would see everything for the first time.
       # A site never published (404) starts its records now; any other failure stops the build.
       - name: When the cache is gone, take the records back from the published site
         env:
@@ -138,21 +140,28 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
           echo "$TOA_BIN" >> "$GITHUB_PATH"
           "$TOA_BIN/toa" --version
+      # The hosts of the workspace list are connected to, and no other (TOA 8.1). Exit code 1 with a
+      # library not read is an index written all the same, that library as it was read before; any
+      # other failure leaves the published site as it was.
       - name: Read the libraries (toa index)
         if: steps.check.outputs.full == 'true'
         id: index
         run: |
+          mkdir -p .work
           set +e
-          toa index --workspace instance/workspace.source.jsonl --out .work/index
+          toa index --no-workspace -w instance/workspace.source.jsonl -o .work/index --json > .work/index.jsonl
           code=$?
           set -e
-          case "$code" in
-            0) ;;
+          if [ "$code" = 0 ]; then exit 0; fi
+          if [ "$code" = 1 ] && grep -q '"kind":"library".*"ok":false' .work/index.jsonl && [ -f .work/index/index.json ]; then
             # marked in data/scan.json, so that the next run reads them again even when no head moved
-            4) echo "::warning::Some libraries could not be fetched this time; the site shows what was read of them before."
-               echo "partial=true" >> "$GITHUB_OUTPUT" ;;
-            *) echo "::error::toa index could not run (exit code $code); the published site stays as it was."; exit 1 ;;
-          esac
+            echo "::warning::Some libraries could not be fetched this time; the site shows what was read of them before."
+            echo "partial=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tail -n 5 .work/index.jsonl
+          echo "::error::toa index could not run (exit code $code); the published site stays as it was."
+          exit 1
       - name: Build the site
         if: steps.check.outputs.full == 'true'
         env:
@@ -162,7 +171,7 @@ jobs:
         run: |
           cd builder
           python3 -m gaze build --instance ../instance --index ../.work/index --out ../.work/site \
-            --toa "$(command -v toa)" --rnl "$(command -v rnl)" --site-url "$SITE_URL"
+            --toa "$(command -v toa)" --rnl "$(command -v rnl)" --site-url "$SITE_URL" --git-cache ../.work/git
       # On every run, also one that built nothing: when this scan was, when the content last changed
       # (kept from the last site when the stamp is the same), and the stamp.
       - name: The time of this scan
@@ -173,7 +182,7 @@ jobs:
         run: python3 scripts/scan.py write .work/site --stamp "$STAMP" --changed "$CHANGED" ${PARTIAL:+--partial}
       # Only a full build is kept: a run that built nothing changed only the scan time, which the
       # next run writes anew, so it adds no cache entry.
-      - name: Keep the index, site and cache of toa for the next run
+      - name: Keep the index, site and clones of the libraries for the next run
         if: steps.check.outputs.full == 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

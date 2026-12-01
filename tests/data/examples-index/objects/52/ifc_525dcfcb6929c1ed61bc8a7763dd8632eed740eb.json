@@ -1,0 +1,166 @@
+{
+  "toa-index": 4,
+  "name": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+  "prefix": "ifc",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "caa1b63a0e84016d95684ec443db810c13d85eddbe6488d2f8dad0cc0f89f668",
+  "manifest": {
+    "toa": 1,
+    "type": "ifc",
+    "title": "StrongARM latched comparator",
+    "license": "CC0-1.0",
+    "description": "Clocked comparator with a regenerative latch; the outputs are valid while clk is high."
+  },
+  "type_file": {
+    "module": "strongarm-comp",
+    "pins": [
+      {
+        "name": "inp",
+        "kind": "analog",
+        "direction": "in"
+      },
+      {
+        "name": "inn",
+        "kind": "analog",
+        "direction": "in"
+      },
+      {
+        "name": "clk",
+        "kind": "digital",
+        "direction": "in"
+      },
+      {
+        "name": "outp",
+        "kind": "digital",
+        "direction": "out"
+      },
+      {
+        "name": "outn",
+        "kind": "digital",
+        "direction": "out"
+      },
+      {
+        "name": "vdd",
+        "kind": "supply"
+      },
+      {
+        "name": "vss",
+        "kind": "ground"
+      }
+    ]
+  },
+  "title": "StrongARM latched comparator",
+  "references": [],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "size": 150,
+      "blob": "1677766369327ebce96a9df5b6fc4f8729fc22a1",
+      "sha256": "f38b05fb641bd41602050e2ead40c245a167a2dbb5fcd2bfa3b9aceba2890b2d"
+    },
+    {
+      "path": "ifc.yaml",
+      "size": 307,
+      "blob": "94837bcfbdafa3efdb99f375bd9907eba096736a",
+      "sha256": "edfe26ea17a926076cbc1a1d84590597ed4d250e4704afb050d78f596ff8ce85"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 170,
+      "blob": "25e3d3d4e3a5249bd0594c94f66457ce46b5b9da",
+      "sha256": "9160694bdfc302903e10e2a576997789f833d3f95f202c89e883369f3bd58ca8"
+    }
+  ],
+  "locations": [
+    {
+      "library": "official",
+      "path": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [
+        {
+          "file": "20261103-clock.md",
+          "size": 113,
+          "text": "The outputs are reset high while `clk` is low, so a following stage should sample them only\nwhile `clk` is high.\n"
+        }
+      ],
+      "stamps": [],
+      "source_list": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb.source.jsonl",
+      "label": "strongarm-comp",
+      "latest": true
+    },
+    {
+      "library": "official-chen",
+      "path": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [
+        {
+          "file": "20261103-clock.md",
+          "size": 113,
+          "text": "The outputs are reset high while `clk` is low, so a following stage should sample them only\nwhile `clk` is high.\n"
+        },
+        {
+          "file": "20261109-fork.md",
+          "size": 50,
+          "text": "This fork adds lowkick.g1 and a note on kickback.\n"
+        }
+      ],
+      "stamps": [],
+      "source_list": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb.source.jsonl",
+      "label": "strongarm-comp",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [
+    {
+      "name": "ckt_2ae5b68c15ab6ad54291fff4283c5516c96c242c",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "ckt_2aead77421e6db56990f86ce42808f7e7a063cde",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "ckt_756c231d9f746f851e7c2974351c6d1f58a13fe0",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "lib_765ea1552a1287d1f5d404d607adff37cbaa30d4",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322",
+      "at": "toa.yaml:dependencies/toa/0"
+    }
+  ],
+  "referenced_by": [
+    {
+      "name": "doc_1031251b0d54bb35c081d71fa09dcc2f33825aaf",
+      "at": "toa.yaml:references/toa/0"
+    }
+  ],
+  "base_by": [],
+  "newer": []
+}

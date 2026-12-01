@@ -40,8 +40,8 @@ export function getJSON(url, { fresh = false } = {}) {
   return p;
 }
 
-/** The bytes of a file of an object: from the copy in the site, a library's host at the commit
- * read, or a checkout on this machine. At most RAW_MAX bytes. */
+/** The bytes of a file of an object: from the copy in the site, a library's host (at the head of
+ * its branch this site read, else the branch), or a checkout on this machine. At most RAW_MAX bytes. */
 export function getBytes(url) {
   if (TEXT_CACHE.has(url)) return TEXT_CACHE.get(url);
   const p = fetch(url).then(async r => {
@@ -69,11 +69,24 @@ export async function getText(url) {
   return text;
 }
 
-/** The SHA-256 of bytes in hexadecimal, or null where the page cannot compute it (not a secure context). */
-export async function sha256Hex(bytes) {
-  if (!globalThis.crypto || !crypto.subtle) return null;
-  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-  return [...d].map(x => x.toString(16).padStart(2, "0")).join("");
+const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, "0")).join("");
+
+/** Whether bytes are a file of an object as the index lists it: by its SHA-256, or where the index
+ *  gives none (a library it read by its address, whose objects it reads only the small files of,
+ *  index-format.md 5) by its git blob id, the SHA-1 of "blob <size>", a zero byte and the bytes.
+ *  "ok", "bad", or "unchecked" where the page cannot compute a hash (not a secure context). */
+export async function fileState(bytes, f) {
+  if (!f) return "bad";
+  if (!globalThis.crypto || !crypto.subtle) return "unchecked";
+  if (f.sha256) return hex(await crypto.subtle.digest("SHA-256", bytes)) === f.sha256 ? "ok" : "bad";
+  if (f.blob && (f.blob.length === 40 || f.blob.length === 64)) {
+    const head = new TextEncoder().encode(`blob ${bytes.length}\u0000`);
+    const all = new Uint8Array(head.length + bytes.length);
+    all.set(head);
+    all.set(bytes, head.length);
+    return hex(await crypto.subtle.digest(f.blob.length === 40 ? "SHA-1" : "SHA-256", all)) === f.blob ? "ok" : "bad";
+  }
+  return "unchecked";
 }
 
 /** What a page leaves for the code that fills it after it is shown (app.js), by an id in its markup. */
@@ -97,16 +110,10 @@ export const rawUrl = (prefix, path) => (prefix ? prefix.replace(/\/+$/, "") + "
 /* ---------- text ---------- */
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const NAME_RE = /^[a-z][a-z0-9]*_[0-9a-f]{40}$/;
-/** The kind of an object (ifc, ckt, tb, evd, doc, lib), from the prefix of its name through the type table
- *  the build writes into site.json (the type names of TOA are kept in builder/gaze/fields.py). */
-export const prefixOf = n => {
-  const p = String(n).split("_")[0];
-  const types = (S.site && S.site.types) || {};
-  return Object.keys(types).find(k => types[k] === p) || p;
-};
+/** The type of an object: the prefix of its name (TOA 2.1). */
+export const prefixOf = n => String(n).split("_")[0];
 export const short = n => String(n).slice(0, 12) + "…";
-/** The day of a date, in UTC like the dates of the builds: a commit's date carries its committer's
- * offset, and cut as written it could fall a day after the build that saw it. */
+/** The day of a time, in UTC like every time of the site. */
 export function fmtDate(s) {
   if (!s) return "—";
   const str = String(s);
@@ -216,11 +223,12 @@ export function firstHeading(md) {
 }
 
 /* ---------- names and links ---------- */
-const TYPE_NAMES = { ifc: "Interface", ckt: "Circuit", tb: "Testbench", evd: "Evidence record", doc: "Document", lib: "Frozen library" };
+// the types of TOA 0.2 (chapter 9); the order types are listed in is the build's (site.json, types)
+const TYPE_NAMES = { ifc: "Interface", ckt: "Circuit", tbn: "Testbench", tpl: "Test plan", evd: "Evidence record", adp: "Adapter", doc: "Document", lib: "Frozen library" };
 export const typeName = p => t(TYPE_NAMES[p] || "Object");
-export const TYPE_PLURAL = { ifc: "Interfaces", ckt: "Circuits", tb: "Testbenches", evd: "Evidence records", doc: "Documents", lib: "Frozen libraries" };
+export const TYPE_PLURAL = { ifc: "Interfaces", ckt: "Circuits", tbn: "Testbenches", tpl: "Test plans", evd: "Evidence records", adp: "Adapters", doc: "Documents", lib: "Frozen libraries" };
 /** The order types are listed in. */
-export const TYPE_ORDER = ["ifc", "ckt", "tb", "evd", "doc", "lib"];
+export const TYPE_ORDER = ["ifc", "ckt", "tbn", "tpl", "evd", "adp", "doc", "lib"];
 
 /** A link showing the readable name; the object name is in the title and in a quiet short form. */
 export function nameLink(n, names, { withShort = false } = {}) {

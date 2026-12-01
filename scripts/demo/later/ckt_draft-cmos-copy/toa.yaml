@@ -1,0 +1,12 @@
+toa: 1
+type: ckt
+title: CMOS inverter of two transistors
+description: The netlist of cmos copied byte for byte under another author, without base or references. It is published a day after the others, and the site marks it - same files, lineage not declared (decision B35).
+tags: [demo]
+author: A. N. Other
+license: CC0-1.0
+dependencies:
+  toa:
+  - $(ifc_draft-inv)
+  file:
+  - {file: demo-devices.spice, match: ['Gazettoa demo devices 1.0']}

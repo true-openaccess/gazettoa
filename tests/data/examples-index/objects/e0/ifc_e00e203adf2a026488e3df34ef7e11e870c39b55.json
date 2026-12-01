@@ -1,0 +1,97 @@
+{
+  "toa-index": 4,
+  "name": "ifc_e00e203adf2a026488e3df34ef7e11e870c39b55",
+  "prefix": "ifc",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "3547f48174fa786ecad882b8164d0e4cbcc2aa4994f751d08f5bfc45d86403d8",
+  "manifest": {
+    "toa": 1,
+    "type": "ifc",
+    "title": "Inverter, its pins named in and out",
+    "description": "The inverter of inv under other names of its pins, as another library writes it.",
+    "license": "CC0-1.0"
+  },
+  "type_file": {
+    "module": "inv-alt",
+    "pins": [
+      {
+        "name": "in",
+        "kind": "digital",
+        "direction": "in"
+      },
+      {
+        "name": "out",
+        "kind": "digital",
+        "direction": "out"
+      },
+      {
+        "name": "vdd",
+        "kind": "supply"
+      },
+      {
+        "name": "vss",
+        "kind": "ground"
+      }
+    ]
+  },
+  "title": "Inverter, its pins named in and out",
+  "references": [],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "ifc.yaml",
+      "size": 166,
+      "blob": "6f5a7f1b2213204c78457a738e7ccc299f22c35a",
+      "sha256": "f413c365dd82cd124d0b8c440b521ea904a2e4a6bacb2b84f8ed9b13b0d545cf"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 171,
+      "blob": "6b59db573ae60414d4e1cd9efe6be61bde22083c",
+      "sha256": "2288c464357b7255fb00a0cb54a97b4c834e23a347ebca27e38c49e70f7ad0d5"
+    }
+  ],
+  "locations": [
+    {
+      "library": "gaze-demo",
+      "path": "ifc_e00e203adf2a026488e3df34ef7e11e870c39b55",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "ifc_e00e203adf2a026488e3df34ef7e11e870c39b55.source.jsonl",
+      "label": "inv-alt",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [
+    {
+      "name": "adp_e57760e75ae1fee245f3d099181b69f0d8bd2a17",
+      "at": "toa.yaml:dependencies/toa/1"
+    },
+    {
+      "name": "lib_08d26b43a714f17e72f18a59fd08fddc7925b0f8",
+      "at": "toa.yaml:dependencies/toa/2"
+    }
+  ],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

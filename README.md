@@ -11,24 +11,27 @@ repository use that name.
 
 TOA (True-OpenAccess) is a format for libraries of circuit designs: every object is named by the
 hash of its files, refers to others by name, and stays in the library where its authors published
-it. Gazettoa reads a list of such libraries and builds a static site from them: interfaces with
-their circuits, testbenches, evidence records and documents, and frozen libraries; where each
-object is published, and which libraries mark it latest; its lineage and generation;
-reproduction groups, multi-party verification and results that disagree; and, for each
-interface, one table of its circuits with what their records measured, and a scatter plot.
+it. Gazettoa reads a list of such libraries and builds a static site from them, for the eight types
+of TOA 0.2: interfaces with their circuits, testbenches, test plans, adapters, evidence records and
+documents, and frozen libraries; where each object is published, and which libraries mark it
+latest; its lineage and generation; what each object depends on and refers to; reproduction
+groups, multi-party verification and results that disagree, as TOA 16.4 compares records; the
+requirements test plans set, held against the records run from them; and, for each interface, one
+table of its circuits with what their records measured, and a scatter plot.
 
-It stores no object. Only the reference tool `toa` reads libraries: `toa index` fetches them,
-checks every object from its files and writes an index; the builder of Gazettoa turns that index
-into the site's data. The pages fetch files from each library at the commit that was read, and
-check each file against the SHA-256 the index recorded. Netlists are drawn by the RNL viewer,
-embedded; the symbol of each interface is drawn at build time by `rnl`.
+It stores no object. Only the reference tool `toa` reads the objects of libraries: `toa index`
+fetches them, checks every object from its files and writes an index; the builder of Gazettoa turns
+that index into the site's data. The index reads no commits; the builder reads with git which commit
+first put each object into a library and whether it is signed. The pages fetch files from each
+library, and check each file against the SHA-256 the index recorded. Netlists are drawn by the RNL
+viewer, embedded; the symbol of each interface is drawn at build time by `rnl`.
 
 For readers who follow it there are Atom feeds; for agents, `llms.txt`, a page `#/agent`, and the
 instance as a TOA source list (`registry/instance.source.jsonl`) that `toa` can include.
 
-It takes no submissions and keeps no record of its own. When a library removes an object, the site
-drops it at the next build and notes that it left; a removal record the library wrote is shown as
-the library wrote it.
+It takes no submissions. What it keeps of its own is when it first saw each object. When a
+library removes an object, the site drops it at the next build and notes that it left; a removal
+record the library wrote is shown as the library wrote it.
 
 ## Screenshots
 
@@ -39,7 +42,7 @@ The home page of this instance, and the symbols of its interfaces:
 ![The symbols of the interfaces](docs/screenshots/symbols.png)
 
 An interface of the demo library (`scripts/demo/`): its symbol and pins, and one table of its
-circuits with what their evidence records measured, each value beside the circuit's own target:
+circuits with what their evidence records measured, each value beside what a test plan requires:
 
 ![An interface and its implementations](docs/screenshots/interface.png)
 
@@ -55,33 +58,40 @@ A circuit, its schematic drawn by the RNL viewer from the netlist:
 | `builder/gaze/` | The builder, Python 3.10 or later, standard library only |
 | `web/` | The page shell: `index.html` and plain ES modules, no build step; `fonts/`, the fonts the site ships, with their licences |
 | `i18n/` | The languages of the interface; catalogs keyed by the English text |
-| `tests/` | Tests of the builder, of the text given to the RNL viewer and of the page of a Monte Carlo simulation; `tests/data/` holds an index `toa` wrote for its small examples |
+| `tests/` | Tests of the builder, of the text given to the RNL viewer and of the page of a Monte Carlo simulation; `tests/data/` holds an index `toa` wrote for its small examples and the demo library |
 | `scripts/` | `examples.py`, a preview from toa's examples and a demo library; `serve.py`, the server for a preview; `scan.py`, whether a run has anything to build, and the scan time; `i18n_keys.py`, the state of each catalog; `fonts.py`, how `web/fonts/` was made; `install-tool.sh`, how the workflows install `rnl`; `demo/`, the drafts of the demo library |
 | `.github/workflows/` | `gaze-ci.yml`, the tests; `gaze-pages.yml`, the site of this instance on GitHub Pages |
 
 ## Build a site
 
-You need `toa` (the reference tool of TOA, from <https://github.com/true-openaccess/toa>) and
-Python 3.10 or later; `rnl` (the RNL command, 0.6 or later) to draw the symbols of interfaces, else
-each is drawn as a box with its pins.
+You need `toa` (the reference tool of TOA, from <https://github.com/true-openaccess/toa>, with
+its index format 4, TOA 0.2), git, and Python 3.10 or later; `rnl` (the RNL command, 0.6 or later)
+to draw the symbols of interfaces, else each is drawn as a box with its pins.
 
 ```sh
-toa index --workspace instance/workspace.source.jsonl --out .work/index
+toa index --no-workspace -w instance/workspace.source.jsonl -o .work/index
 cd builder
-python -m gaze build --instance ../instance --index ../.work/index --out ../_site
+python -m gaze build --instance ../instance --index ../.work/index --out ../_site --git-cache ../.work/git
 python -m http.server 47950 --directory ../_site
 ```
 
-- `toa index` never asks anything. It connects to the hosts written in the workspace list; exit
-  code 4 means some library could not be fetched (the index is still written, and the site shows
-  that library as an earlier build read it); 3 means it could not run.
-- Keep `.work/index` and `_site` between builds: `toa index` then reads only new commits, and the
-  builder reuses the files it copied before.
-- Files are fetched by the page from github.com, gitlab.com and codeberg.org at the commit read,
-  from any library that holds the object (the reader chooses). Libraries elsewhere, on this
-  machine only, or set to `raw: copy` in `gaze.yaml` have their files copied into the site with
-  `toa fetch` (`--toa` names the executable). `--copy-raw` copies every object, for a private
-  instance or a preview without network.
+- `toa index` connects to the hosts written in the workspace list and to no other, and asks
+  nothing when it runs without a terminal. Exit code 1 with a library not read (`--json`: its
+  `library` line says `"ok": false`) still writes the index, and the site shows that library as
+  an earlier build read it.
+- Keep `.work/index`, `.work/git` and `_site` between builds: `toa index` then reads only the
+  objects new to a library and keeps the time it first saw each; git fetches only new commits; the
+  builder reuses the files it copied and the symbols it drew before.
+- `--git-cache DIR` keeps a bare clone of each library, without the contents of its files, from
+  which the builder reads which commit first put each object into a library and whether that
+  commit is signed (the index reads no commits, TOA 8.3). Without it, and for a library on this
+  machine without git, the pages say nothing of signatures.
+- Files are fetched by the page from github.com, gitlab.com and codeberg.org, at the head of the
+  branch the builder read with git, else at the branch, from any library that holds the object
+  (the reader chooses). Libraries elsewhere, on this machine only, or set to `raw: copy` in
+  `gaze.yaml` have their files copied into the site with `toa fetch` (`--toa` names the
+  executable). `--copy-raw` copies every object, for a private instance or a preview without
+  network.
 - `--local-files DIR` (repeatable) is for a preview on this machine: the page reads the files of
   library `<key>` from `DIR/<key>/` in place, through `scripts/serve.py`; nothing is copied.
 - `--rnl` names the `rnl` executable (default: on PATH). A symbol drawn once is reused.
@@ -91,18 +101,21 @@ A preview from the small examples of toa and a drawing demo, with the source of 
 beside this repository (as `../toa`; `--toa-src` names another place):
 
 ```sh
-python scripts/examples.py      # example repositories, the demo library, their index, and _site/
+python scripts/examples.py      # the demo library, the index of it and of toa's examples, and _site/
 python scripts/serve.py --local-files ../toa/examples --local-files .work/examples/demo
 ```
 
-The examples of toa have no symbols and no RNL drawings; `scripts/demo/` holds the drafts of a
-small library that has both (two interfaces with `symbol.rnl`, circuits with drawings, two
-generations of one of them, a frozen library and a test plan), which `examples.py` seals and
-publishes with `toa` into a repository of its own.
+The examples of toa have no symbols, no RNL drawings, no Monte Carlo records and no adapter;
+`scripts/demo/` holds the drafts of a small library that has them (interfaces with `symbol.rnl`,
+circuits with drawings, two generations of one of them, a test plan with its requirements,
+evidence records run from it that agree and disagree, two Monte Carlo records of one sampling
+plan, an adapter between two interfaces, and a frozen library), which `examples.py` seals and
+tidies with `toa` into a git repository of its own, on two days. `--test-data` writes the index to
+`tests/data/`.
 
 Tests: `python -m unittest discover -s tests` (from the root of this repository); with `node` on
-PATH it also runs `tests/viewer_text.test.mjs` and `tests/mc.test.mjs`, and with `rnl` on PATH it
-draws a symbol. None needs `toa`.
+PATH it also runs `tests/viewer_text.test.mjs` and `tests/mc.test.mjs`, with `rnl` on PATH it
+draws a symbol, and with `git` it reads commits of a repository it makes. None needs `toa`.
 
 ## Run your own instance
 
@@ -114,7 +127,7 @@ rest from the environment of GitHub Actions.
 2. Replace `instance/workspace.source.jsonl` with your libraries, one include line each:
 
    ```json
-   {"toa": "source/1"}
+   {"toa": "source/2"}
    {"include": "library.source.jsonl", "group": "mylib", "branch": "main", "sources": [{"git": "https://github.com/me/mylib"}]}
    ```
 
@@ -166,10 +179,13 @@ the site's address comes from GitHub Pages, so a fork runs it unchanged.
   the list of libraries and on the About page. They are in `data/scan.json`, the only file a run
   that builds nothing changes, and the page asks for it fresh. GitHub Pages lets a copy live 10
   minutes, so a time can be that late.
-- Each run keeps the index, the site and toa's cache in the Actions cache, so only what changed is
-  read again. When the cache is gone, the records the site keeps from build to build (when it
-  first saw each object, objects that left a library, what GitHub said of signed commits) are
-  taken back from the published site.
+- Each run keeps the index, the site and the bare clones git reads commits from in the Actions
+  cache, so only what changed is read again. When the cache is gone, the records the site keeps
+  from build to build (when it first saw each object, objects that left a library, what GitHub
+  said of signed commits) are taken back from the published site; the index, built anew, would
+  see everything for the first time.
+- The workflow runs the commands of the `toa` of TOA 0.2 (`toa index -w … -o …`): `TOA_COMMIT`
+  must name a commit of `toa` that has them.
 
 ## What the build writes
 
@@ -185,19 +201,23 @@ the site's address comes from GitHub Pages, so a fork runs it unchanged.
 
 ## Status
 
-A preview. The site is built from the index of `toa` and shows libraries, interfaces with their
-symbols and a table of their circuits, objects of the six types (`ifc`, `ckt`, `tb`, `evd`, `doc`,
-`lib`), latest marks, files checked against the index, schematics, lineage, reproduction groups,
-removals, search, feeds, `llms.txt`, English and Chinese. It shows what TOA added to testbenches
-for running them alike everywhere: the block measured (`socket`), the probes of interfaces and
-the net each record gave them, the format of the results, presets listed flat, and the targets of
-circuits beside the values measured and on the scatter plot. Of a Monte Carlo simulation (records
-of the kind `mc`) it shows the statistics of each metric, draws the samples of `samples.csv`
-against the circuit's targets, and compares the runs of one simulation sample by sample or by
-their statistics; a frozen library of an interface and its testbenches is shown as a test plan.
-It reads format 2 of the index of `toa`,
-and shows the evidence of authorship and time that the index gives: when this site first saw an
-object, objects with the same files, signed commits and timestamp proofs (TOA 4.3, 6.3 and 8.3).
+A preview. The site is built from the index of `toa` (format 4, TOA 0.2) and shows libraries,
+interfaces with their symbols and a table of their circuits, objects of the eight types (`ifc`,
+`ckt`, `tbn`, `tpl`, `evd`, `adp`, `doc`, `lib`), their manifests and type files, their
+dependencies and references, latest marks, files checked against the index, schematics, lineage,
+reproduction groups, removals, search, feeds, `llms.txt`, English and Chinese. Of a testbench it
+shows the block measured (`socket`), its probes, parameters and options with their defaults, and
+the format of its results; of a test plan, every test its configs combine into, with the records
+run from each held against its requirements; the requirements on a circuit beside the values
+measured and on the scatter plot; of an adapter, how the pins of two interfaces correspond, and
+on each interface, the interfaces compatible with it. Of a Monte Carlo simulation (records of the
+kind `mc`) it shows the statistics of each metric, draws the samples of `samples.csv` against the
+requirements of its test, compares it sample by sample with the records of the same inputs, and
+gives the differences of the statistics, with no conclusion, against those of other inputs (TOA
+16.4). It shows the evidence of authorship and time: when this site first saw an object (the
+index's `first_seen`, kept by this site), objects with the same files (as the index computes
+them), the signature of the commit that first put it into each library (read with git), and
+timestamp proofs (TOA 4.3, 6.3 and 8.3).
 For a well-formed object name it does not hold, it links to the directory of that hash in Software
 Heritage (TOA chapter 11), where it may be archived. Every page says that it is a preview.
 

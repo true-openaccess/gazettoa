@@ -1,0 +1,23 @@
+configs:
+  char: {tbn: tbn_draft-inv-char}
+  cmos:
+    dut: ckt_draft-cmos
+    requirements: {tpd: {max: 4.0e-11}, power: {max: 5.0e-6}}
+  cmos-2:
+    dut: ckt_draft-cmos-2
+    requirements: {tpd: {max: 3.5e-11}, power: {max: 5.0e-6}}
+  cmos-x2:
+    dut: ckt_draft-cmos-x2
+    requirements: {tpd: {max: 2.5e-11}, power: {max: 8.0e-6}}
+  cmos-lp:
+    dut: ckt_draft-cmos-lp
+    requirements: {tpd: {max: 8.0e-11}, power: {max: 2.5e-6}}
+  tt: {models: [{file: demo.lib, section: tt}]}
+  tt-mc: {models: [{file: demo.lib, section: tt_mm}]}
+  room: {options: {temp: 27}}
+  low: {parameters: {vdd: 1.2}, requirements: {tpd: {max: 7.0e-11}, power: {max: 2.0e-6}}}
+  mc20: {statistics: {method: mismatch, sampling: random, points: 20, seed: 7}}
+tests:
+- [char, [cmos, cmos-2, cmos-x2, cmos-lp], tt, room]
+- [char, cmos, tt, room, low]
+- [char, cmos, tt-mc, room, mc20]

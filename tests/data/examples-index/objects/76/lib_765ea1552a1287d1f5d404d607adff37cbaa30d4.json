@@ -1,0 +1,129 @@
+{
+  "toa-index": 4,
+  "name": "lib_765ea1552a1287d1f5d404d607adff37cbaa30d4",
+  "prefix": "lib",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "603d3f12925cae526224079a323062f95d022b7923a59760dda9d5cf4d040db1",
+  "manifest": {
+    "toa": 1,
+    "type": "lib",
+    "title": "The official sample library, November 2026",
+    "license": "CC0-1.0",
+    "dependencies": {
+      "toa": [
+        "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+        "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e",
+        "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322",
+        "tpl_312329eab288c57963c86e7cf8804f581730f2e5"
+      ]
+    }
+  },
+  "type_file": {
+    "members": {
+      "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb": {
+        "label": "strongarm-comp",
+        "group": "strongarm-comp"
+      },
+      "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e": {
+        "label": "strongarm-comp/razavi.g1",
+        "group": "strongarm-comp"
+      },
+      "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322": {
+        "label": "strongarm-comp/offset.g1",
+        "group": "strongarm-comp"
+      },
+      "tpl_312329eab288c57963c86e7cf8804f581730f2e5": {
+        "label": "strongarm-comp/signoff.g1",
+        "group": "strongarm-comp"
+      }
+    }
+  },
+  "title": "The official sample library, November 2026",
+  "references": [
+    {
+      "name": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    },
+    {
+      "name": "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e",
+      "at": "toa.yaml:dependencies/toa/1",
+      "kind": "dependency"
+    },
+    {
+      "name": "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322",
+      "at": "toa.yaml:dependencies/toa/2",
+      "kind": "dependency"
+    },
+    {
+      "name": "tpl_312329eab288c57963c86e7cf8804f581730f2e5",
+      "at": "toa.yaml:dependencies/toa/3",
+      "kind": "dependency"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "size": 169,
+      "blob": "df314d48b6ec65bc65c81e54b1312cc4d5530f03",
+      "sha256": "57c859c79a15f5a61f6bd26085c3ac03db99392480bc51ef4f925486d33af03c"
+    },
+    {
+      "path": "lib.yaml",
+      "size": 420,
+      "blob": "5d99fc966caa94167ce2479de6071d1aaf551495",
+      "sha256": "03ee86eb0cff185d024b5736c01dd45ab9fdee2017fd029532fb8c4294316729"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 301,
+      "blob": "068978279a8deeff1fed0715119f471ad948f505",
+      "sha256": "7b10967daaa9a813ab49f28379ad3ed67d5f8f7bf2535babeaaeee8d8542af1d"
+    }
+  ],
+  "locations": [
+    {
+      "library": "official",
+      "path": "lib_765ea1552a1287d1f5d404d607adff37cbaa30d4",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "lib_765ea1552a1287d1f5d404d607adff37cbaa30d4.source.jsonl",
+      "label": "official.g1",
+      "latest": true
+    },
+    {
+      "library": "official-chen",
+      "path": "lib_765ea1552a1287d1f5d404d607adff37cbaa30d4",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "lib_765ea1552a1287d1f5d404d607adff37cbaa30d4.source.jsonl",
+      "label": "official.g1",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

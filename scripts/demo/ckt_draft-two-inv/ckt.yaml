@@ -1,0 +1,7 @@
+ifc: ifc_draft-buf2
+subckt: buf2
+form: composition
+files:
+  netlist: [buf2.sp]
+uses:
+  inv: ckt_draft-cmos

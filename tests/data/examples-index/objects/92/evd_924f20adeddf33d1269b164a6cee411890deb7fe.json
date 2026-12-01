@@ -1,0 +1,126 @@
+{
+  "toa-index": 4,
+  "name": "evd_924f20adeddf33d1269b164a6cee411890deb7fe",
+  "prefix": "evd",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "9061e8e1fb9f5649c0c6ed3ce4b67171b183a80f113ee02922d8f88c4e5fd7d0",
+  "manifest": {
+    "toa": 1,
+    "type": "evd",
+    "title": "Delay of two-inv, at 1.8 V",
+    "author": "Gazettoa",
+    "license": "CC0-1.0",
+    "dependencies": {
+      "toa": [
+        "ckt_984cc8715f028a1ac82828c67c0ad4d3412bddb9",
+        "tbn_8cb786637d672c5fe6aa68d12ea636dba5ffdc43"
+      ],
+      "file": [
+        {
+          "file": "demo.lib",
+          "match": [
+            "Gazettoa demo models 1.0"
+          ]
+        }
+      ]
+    }
+  },
+  "type_file": {
+    "kind": "sim",
+    "dut": "ckt_984cc8715f028a1ac82828c67c0ad4d3412bddb9",
+    "tbn": "tbn_8cb786637d672c5fe6aa68d12ea636dba5ffdc43",
+    "probes": {
+      "stage1": "mid"
+    },
+    "conditions": {
+      "parameters": {
+        "vdd": 1.8
+      },
+      "options": {
+        "temp": 27
+      },
+      "models": [
+        {
+          "file": "demo.lib",
+          "section": "tt"
+        }
+      ]
+    },
+    "environment": {
+      "simulator": {
+        "name": "ngspice",
+        "version": "44.2",
+        "command": "ngspice -b input.sp -r results/results.raw"
+      },
+      "analysis": {
+        "python": "3.12.3"
+      }
+    },
+    "metrics": {
+      "tpd": 6.17e-11,
+      "tpd1": 2.96e-11
+    }
+  },
+  "title": "Delay of two-inv, at 1.8 V",
+  "references": [
+    {
+      "name": "ckt_984cc8715f028a1ac82828c67c0ad4d3412bddb9",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    },
+    {
+      "name": "tbn_8cb786637d672c5fe6aa68d12ea636dba5ffdc43",
+      "at": "toa.yaml:dependencies/toa/1",
+      "kind": "dependency"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "evd.yaml",
+      "size": 420,
+      "blob": "b086a55dccb7f3ef0e5833149b8cb7bcbf3b372e",
+      "sha256": "e48f70d8d5e3ca97ec3e7bafb3cefd5f7cb9bd939bbb3c9e40ebcf420cce2cc1"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 270,
+      "blob": "4b2d494276e8fcb40fdf432ea4af4b00f50e0317",
+      "sha256": "e278dfd2ac597fd25ce567bad6781b9c91235cdffb3fc9c66e704fd8cfaed529"
+    }
+  ],
+  "locations": [
+    {
+      "library": "gaze-demo",
+      "path": "evd_924f20adeddf33d1269b164a6cee411890deb7fe",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "evd_924f20adeddf33d1269b164a6cee411890deb7fe.source.jsonl",
+      "label": "buf2/20261120T0900Z-two-inv",
+      "latest": false
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

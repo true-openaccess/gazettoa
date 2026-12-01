@@ -1,8 +1,9 @@
-"""Reading the index that `toa index` writes, format 2.
+"""Reading the index that `toa index` writes, format 4.
 
 The format is the reference tool's own (`toa-repo/doc/index-format.md` in the toa repository). It
 is versioned; a version this reader does not know stops the build. Nothing here reads a library,
-a manifest in YAML, or computes a hash: that is `toa`'s.
+a manifest in YAML, or computes a hash: that is `toa`'s. Format 4 reads no commits: its times are
+those of the index's own runs (`first_seen`), never dates written by committers.
 """
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-FORMAT = 2
+FORMAT = 4
 
 
 class IndexError_(RuntimeError):

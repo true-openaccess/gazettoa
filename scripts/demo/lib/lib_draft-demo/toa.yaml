@@ -1,0 +1,20 @@
+toa: 1
+type: lib
+title: The demo library of Gazettoa, first release
+description: The interfaces, circuits, testbenches and test plan of the demo library, frozen as they were published on the first day.
+author: Gazettoa
+license: CC0-1.0
+dependencies:
+  toa:
+  - $(ifc_draft-inv)
+  - $(ifc_draft-buf2)
+  - $(ifc_draft-inv-alt)
+  - $(adp_draft-inv-alt)
+  - $(ckt_draft-cmos)
+  - $(ckt_draft-cmos-2)
+  - $(ckt_draft-cmos-x2)
+  - $(ckt_draft-cmos-lp)
+  - $(ckt_draft-two-inv)
+  - $(tbn_draft-inv-char)
+  - $(tbn_draft-buf2-delay)
+  - $(tpl_draft-inv-char)

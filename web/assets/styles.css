@@ -513,12 +513,12 @@ details.gen-fold ul.plain{margin-top:6px;gap:4px}
 .sel-sort .sub{display:block;font-weight:400;font-size:var(--fs-1);color:var(--faint)}
 .sel-table td.r{white-space:nowrap}
 .sel-tags{display:inline-flex;gap:6px;margin-left:4px}
-/* a target of the circuit beside a value (B36): met, missed, or nothing to judge */
+/* a requirement of a test plan beside a value (TOA 15.2): met, missed, or nothing to judge */
 .sel-tgt{font-size:var(--fs-1);color:var(--faint);font-family:var(--mono);white-space:nowrap}
 .sel-tgt.ok{color:var(--ok)} .sel-tgt.ok::before{content:"✓ "}
 .sel-tgt.miss{color:var(--bad)} .sel-tgt.miss::before{content:"✗ "}
 .tgt-ok{color:var(--ok)} .tgt-miss{color:var(--bad)}
-/* the targets on the scatter plot (B36), and the samples of a Monte Carlo simulation (B37) */
+/* the requirements on the scatter plot, and the samples of a Monte Carlo simulation (TOA 15.2, 16.3) */
 .sc-tgt{stroke:var(--bad);stroke-width:1.2;stroke-dasharray:6 4;opacity:.75}
 .sc-tgt-label{fill:var(--bad);font-size:10.5px;font-family:var(--mono)}
 .sc-miss{fill:none;stroke:var(--bad);stroke-width:1.6}

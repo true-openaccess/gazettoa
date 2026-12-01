@@ -1,0 +1,8 @@
+toa: 1
+type: adp
+title: Inverter, pins of inv to those of inv-alt
+license: CC0-1.0
+dependencies:
+  toa:
+  - ifc_draft-inv
+  - ifc_draft-inv-alt

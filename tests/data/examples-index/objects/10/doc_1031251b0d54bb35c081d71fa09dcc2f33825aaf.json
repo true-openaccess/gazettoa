@@ -1,0 +1,86 @@
+{
+  "toa-index": 4,
+  "name": "doc_1031251b0d54bb35c081d71fa09dcc2f33825aaf",
+  "prefix": "doc",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "0b46af201055ce5f91c5c92f5f3d3574b667d32f1b0f8957081b574192b6862d",
+  "manifest": {
+    "toa": 1,
+    "type": "doc",
+    "title": "Less kickback in a StrongARM comparator",
+    "license": "CC0-1.0",
+    "author": "Chen Wei",
+    "tags": [
+      "design-note"
+    ],
+    "references": {
+      "toa": [
+        "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+        "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e"
+      ]
+    }
+  },
+  "type_file": null,
+  "title": "Less kickback in a StrongARM comparator",
+  "references": [
+    {
+      "name": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+      "at": "toa.yaml:references/toa/0",
+      "kind": "reference"
+    },
+    {
+      "name": "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e",
+      "at": "toa.yaml:references/toa/1",
+      "kind": "reference"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "size": 219,
+      "blob": "287202b32bfbf6c281ed5497618766da90dcadf9",
+      "sha256": "76d9ed6bda7e2c3ac8e3d86da2922e1281e62cca55ccdde304eb4e7cd25940c6"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 235,
+      "blob": "2e3da23f1bd665cc6a85dce7cc8820eddcd5533c",
+      "sha256": "c095fe6d7fdad29da88037cd646e0a26ca1d401510fb9e4cdc062f1fc6d91683"
+    }
+  ],
+  "locations": [
+    {
+      "library": "official-chen",
+      "path": "doc_1031251b0d54bb35c081d71fa09dcc2f33825aaf",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "doc_1031251b0d54bb35c081d71fa09dcc2f33825aaf.source.jsonl",
+      "label": "strongarm-comp/kickback",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

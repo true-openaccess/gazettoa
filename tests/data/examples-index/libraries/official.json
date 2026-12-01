@@ -5,19 +5,17 @@
   ],
   "address": "https://example.org/toa-examples/official.git",
   "branch": "main",
-  "commit": "230188cc30c9442711f2396ef403bb0902a0b198",
-  "date": "2026-11-24T09:00:00+08:00",
-  "previous": null,
   "readable": true,
   "library_yaml": null,
   "includes": [],
   "objects": [
-    "ckt_876f99c0ddb9fae4aabf6b8b3b7fd59de24e7e2b",
-    "ifc_12ad57c51e8f36cac47a4b8a53f2949315f190f5",
-    "lib_1b995a48386069233dc1676aa6eaadb03a8dec89",
-    "tb_da7445c069776f4e59f7a9c0ca974ed421b4205e",
-    "tb_efa196442069f2c1171fc3913d0f751a61ce1bd4"
+    "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e",
+    "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+    "lib_765ea1552a1287d1f5d404d607adff37cbaa30d4",
+    "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322",
+    "tpl_312329eab288c57963c86e7cf8804f581730f2e5"
   ],
   "removed": [],
+  "gone": [],
   "problems": []
 }

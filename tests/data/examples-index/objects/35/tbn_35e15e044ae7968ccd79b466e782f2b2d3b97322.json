@@ -1,0 +1,155 @@
+{
+  "toa-index": 4,
+  "name": "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322",
+  "prefix": "tbn",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "5f77d1f32e7671a1b232bce505e446f86b92b900ca69622a648b8ae6fb0df5f1",
+  "manifest": {
+    "toa": 1,
+    "type": "tbn",
+    "title": "Input-referred offset by a slow ramp",
+    "license": "CC0-1.0",
+    "dependencies": {
+      "toa": [
+        "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb"
+      ]
+    }
+  },
+  "type_file": {
+    "ifc": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+    "socket": "strongarm_comp",
+    "files": {
+      "netlist": [
+        "tb.scs"
+      ]
+    },
+    "analyze": {
+      "entry": "analyze.py",
+      "python": ">=3.10",
+      "results": "psfascii"
+    },
+    "metrics": [
+      {
+        "id": "offset",
+        "unit": "V",
+        "better": "lower",
+        "tolerance": {
+          "abs": 0.0002
+        }
+      }
+    ],
+    "parameters": {
+      "vdd": {
+        "unit": "V",
+        "description": "Supply voltage",
+        "default": 1.8
+      }
+    },
+    "options": {
+      "temp": {
+        "description": "Temperature in degrees Celsius",
+        "default": 27
+      }
+    },
+    "simulators": [
+      {
+        "name": "spectre",
+        "flags": [
+          "+aps"
+        ]
+      }
+    ]
+  },
+  "title": "Input-referred offset by a slow ramp",
+  "references": [
+    {
+      "name": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "analyze.py",
+      "size": 280,
+      "blob": "1470877d2bbce1dcadcea5d445745bf8f4a2675a",
+      "sha256": "0a6baf1a8f8f00d89484046b51bcfebcf78a36d0d7e773dbb5f72080133e9370"
+    },
+    {
+      "path": "tb.scs",
+      "size": 446,
+      "blob": "416b6eaeefdb9315de9e9500973a3a9d7b320be9",
+      "sha256": "8847289a9309dff2cc76645b119464167cb2142cef68623c15ca86a51385cd08"
+    },
+    {
+      "path": "tbn.yaml",
+      "size": 435,
+      "blob": "ee813fda793fe7e7360cb6c9717418fccffdcc3c",
+      "sha256": "bcabc72d4ae3b9a13466ade7802e6b6b54a674699a0e1ef89d695d98c6761756"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 148,
+      "blob": "8850e26f23bb5650ab9181557425d70644f491c4",
+      "sha256": "c30160fa6b7003720c905100b3f7604f8a002af53da685614ec387be4e469212"
+    }
+  ],
+  "locations": [
+    {
+      "library": "official",
+      "path": "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322.source.jsonl",
+      "label": "strongarm-comp/offset.g1",
+      "latest": true
+    },
+    {
+      "library": "official-chen",
+      "path": "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322.source.jsonl",
+      "label": "strongarm-comp/offset.g1",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [
+    {
+      "name": "evd_a8684eab2982f9efb33424247e38a9f2fed2d5b3",
+      "at": "toa.yaml:dependencies/toa/1"
+    },
+    {
+      "name": "lib_765ea1552a1287d1f5d404d607adff37cbaa30d4",
+      "at": "toa.yaml:dependencies/toa/2"
+    },
+    {
+      "name": "tpl_312329eab288c57963c86e7cf8804f581730f2e5",
+      "at": "toa.yaml:dependencies/toa/0"
+    }
+  ],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

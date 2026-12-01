@@ -1,0 +1,14 @@
+toa: 1
+type: evd
+title: Inverter delay and power, char/cmos-x2/tt/room
+author: Gazettoa
+license: CC0-1.0
+dependencies:
+  toa:
+  - $(ckt_draft-cmos-x2)
+  - $(tbn_draft-inv-char)
+  file:
+  - {file: demo.lib, match: ['Gazettoa demo models 1.0']}
+references:
+  toa:
+  - $(tpl_draft-inv-char)

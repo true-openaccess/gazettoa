@@ -1,0 +1,127 @@
+{
+  "toa-index": 4,
+  "name": "ifc_3a6972adcc7443ad33bc1762a27d22fea207cb43",
+  "prefix": "ifc",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "d9e336968be902c6488871179e3bb236e6dc350913b7a4a08365a180da753d3f",
+  "manifest": {
+    "toa": 1,
+    "type": "ifc",
+    "title": "Inverter",
+    "description": "A logic inverter, the smallest block of the demo library of Gazettoa.",
+    "license": "CC0-1.0"
+  },
+  "type_file": {
+    "module": "inv",
+    "pins": [
+      {
+        "name": "a",
+        "kind": "digital",
+        "direction": "in"
+      },
+      {
+        "name": "y",
+        "kind": "digital",
+        "direction": "out"
+      },
+      {
+        "name": "vdd",
+        "kind": "supply"
+      },
+      {
+        "name": "vss",
+        "kind": "ground"
+      }
+    ]
+  },
+  "title": "Inverter",
+  "references": [],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "ifc.yaml",
+      "size": 161,
+      "blob": "d5024360a245224ee8f583c7dff3be7baef46dfb",
+      "sha256": "b0db8bb48bb6dab2074ddb8c1756a0c151efa7434fae3e208c7086490ed5faa4"
+    },
+    {
+      "path": "symbol.rnl",
+      "size": 719,
+      "blob": "66f59e65ef5576d44f49d70a5c1d1b7790250312",
+      "sha256": "86ab4c65134666ff415c9fa2954d83583d2720528894afe72c1226c81924283c"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 133,
+      "blob": "70b21ad95463901e35ba671127d67688546e8412",
+      "sha256": "73f73114c91919ff65b29e6a003fc29bc04d9411ab2a3a3e51ea9750cf463732"
+    }
+  ],
+  "locations": [
+    {
+      "library": "gaze-demo",
+      "path": "ifc_3a6972adcc7443ad33bc1762a27d22fea207cb43",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "ifc_3a6972adcc7443ad33bc1762a27d22fea207cb43.source.jsonl",
+      "label": "inv",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [
+    {
+      "name": "adp_e57760e75ae1fee245f3d099181b69f0d8bd2a17",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "ckt_68de2f049080bb629c2a547c08be945983192ee6",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "ckt_8bc59d67ebfec9a6c41114215e8120b3cd9a4278",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "ckt_aa592d621c3b567f93f2c735b1c607715824683a",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "ckt_e5cf289acbc51279600c8eea0b3e01d34efbb770",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "lib_08d26b43a714f17e72f18a59fd08fddc7925b0f8",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "tbn_bbc6b51eaa201c1c3a535095f589d821d0b468ff",
+      "at": "toa.yaml:dependencies/toa/0"
+    }
+  ],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

@@ -1,0 +1,11 @@
+toa: 1
+type: evd
+title: Delay of two-inv, at 1.8 V
+author: Gazettoa
+license: CC0-1.0
+dependencies:
+  toa:
+  - $(ckt_draft-two-inv)
+  - $(tbn_draft-buf2-delay)
+  file:
+  - {file: demo.lib, match: ['Gazettoa demo models 1.0']}

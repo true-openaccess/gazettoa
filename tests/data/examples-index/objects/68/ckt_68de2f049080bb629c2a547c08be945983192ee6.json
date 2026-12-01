@@ -1,0 +1,131 @@
+{
+  "toa-index": 4,
+  "name": "ckt_68de2f049080bb629c2a547c08be945983192ee6",
+  "prefix": "ckt",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "e7187807f7d6a2583f6ebf46fb8e67a1156b6d4fae8c6fbd42cfa33884d71b6c",
+  "manifest": {
+    "toa": 1,
+    "type": "ckt",
+    "title": "CMOS inverter with long channels",
+    "description": "The two transistors of cmos, with long channels, so slower at less power.",
+    "tags": [
+      "demo"
+    ],
+    "author": "Gazettoa",
+    "license": "CC0-1.0",
+    "references": {
+      "toa": [
+        {
+          "object": "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+          "note": "the same circuit with long channels"
+        }
+      ]
+    },
+    "dependencies": {
+      "toa": [
+        "ifc_3a6972adcc7443ad33bc1762a27d22fea207cb43"
+      ],
+      "file": [
+        {
+          "file": "demo-devices.spice",
+          "match": [
+            "Gazettoa demo devices 1.0"
+          ]
+        }
+      ]
+    }
+  },
+  "type_file": {
+    "ifc": "ifc_3a6972adcc7443ad33bc1762a27d22fea207cb43",
+    "subckt": "inv",
+    "form": "transistor",
+    "process": "demo",
+    "files": {
+      "netlist": [
+        "inv.sp"
+      ]
+    }
+  },
+  "title": "CMOS inverter with long channels",
+  "references": [
+    {
+      "name": "ifc_3a6972adcc7443ad33bc1762a27d22fea207cb43",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    },
+    {
+      "name": "ckt_9f227c103d41762edbad53959c0c93da613c48d0",
+      "at": "toa.yaml:references/toa/0",
+      "kind": "reference"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "ckt.yaml",
+      "size": 120,
+      "blob": "edf4de676e1955537a22cc995d7889ae4d6b3751",
+      "sha256": "e7c077e471795e0888d5ddfbd86daa10fccabde9f74b31dbedac5c1c50cb4705"
+    },
+    {
+      "path": "inv.sp",
+      "size": 2316,
+      "blob": "26e1020bb14b42c530cb3c0510964f0debd6482b",
+      "sha256": "a37c958d231d3149b8703c9c59b58c44d6c044b3ff194a5a96802acbe6b2d4c5"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 459,
+      "blob": "93bae53e4b85baf558b34bf4293054ad1c92d604",
+      "sha256": "789b7360b46ad03b75cb395a5d90cfb553e85ff7aa615ba9b589263974968998"
+    }
+  ],
+  "locations": [
+    {
+      "library": "gaze-demo",
+      "path": "ckt_68de2f049080bb629c2a547c08be945983192ee6",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "ckt_68de2f049080bb629c2a547c08be945983192ee6.source.jsonl",
+      "label": "inv/cmos-lp.g1",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [
+    {
+      "name": "evd_8f00120659293d5fa1af8b1fefc7f8445da6d6a5",
+      "at": "toa.yaml:dependencies/toa/0"
+    },
+    {
+      "name": "lib_08d26b43a714f17e72f18a59fd08fddc7925b0f8",
+      "at": "toa.yaml:dependencies/toa/7"
+    },
+    {
+      "name": "tpl_a658a368e91f2a0c90b64ee032a833251f71070f",
+      "at": "toa.yaml:dependencies/toa/4"
+    }
+  ],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

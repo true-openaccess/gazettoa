@@ -1,0 +1,128 @@
+{
+  "toa-index": 4,
+  "name": "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e",
+  "prefix": "ckt",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "c7a5fe531ec0a2d459be52069e25d28a0686d43ecee51640ac56e0fb5cffd3e8",
+  "manifest": {
+    "toa": 1,
+    "type": "ckt",
+    "title": "The classic StrongARM latch",
+    "license": "CC0-1.0",
+    "dependencies": {
+      "toa": [
+        "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb"
+      ],
+      "file": [
+        {
+          "file": "devices.cdl",
+          "match": [
+            "example devices 1.0"
+          ]
+        }
+      ]
+    }
+  },
+  "type_file": {
+    "ifc": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+    "subckt": "strongarm_comp",
+    "form": "transistor",
+    "process": "example",
+    "files": {
+      "netlist": [
+        "strongarm_comp.scs"
+      ]
+    }
+  },
+  "title": "The classic StrongARM latch",
+  "references": [
+    {
+      "name": "ifc_525dcfcb6929c1ed61bc8a7763dd8632eed740eb",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "ckt.yaml",
+      "size": 146,
+      "blob": "4b37b52992c6ed8fb14d2613a435662d16d5a296",
+      "sha256": "c52d94e0c3b8b30a8affee82ecb80765c8e4864b05ddd1e12b1e99392c0d40c4"
+    },
+    {
+      "path": "strongarm_comp.scs",
+      "size": 531,
+      "blob": "774c7da8a93d71aa6f6ed860e6c285571062f948",
+      "sha256": "6e9826830c15b7fc1c1cec84efa436289f5ff0c0a141dc62011e9a5ff646bd5f"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 203,
+      "blob": "be81759f46aa7946208e0dd8f223688bfebdd5b9",
+      "sha256": "615c59d344e901c540c6fd37feecbe758643009c61749f3b14373ed5bc88cb30"
+    }
+  ],
+  "locations": [
+    {
+      "library": "official",
+      "path": "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e.source.jsonl",
+      "label": "strongarm-comp/razavi.g1",
+      "latest": true
+    },
+    {
+      "library": "official-chen",
+      "path": "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e.source.jsonl",
+      "label": "strongarm-comp/razavi.g1",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [
+    {
+      "name": "lib_765ea1552a1287d1f5d404d607adff37cbaa30d4",
+      "at": "toa.yaml:dependencies/toa/1"
+    },
+    {
+      "name": "tpl_312329eab288c57963c86e7cf8804f581730f2e5",
+      "at": "toa.yaml:dependencies/toa/1"
+    }
+  ],
+  "referenced_by": [
+    {
+      "name": "ckt_2aead77421e6db56990f86ce42808f7e7a063cde",
+      "at": "toa.yaml:references/toa/0"
+    },
+    {
+      "name": "doc_1031251b0d54bb35c081d71fa09dcc2f33825aaf",
+      "at": "toa.yaml:references/toa/1"
+    }
+  ],
+  "base_by": [],
+  "newer": []
+}

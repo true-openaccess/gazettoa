@@ -1,0 +1,14 @@
+ifc: ifc_draft-inv
+socket: inv
+files:
+  netlist: [tb.sp]
+simulators:
+- {name: ngspice, version: '44.2', flags: ['-b']}
+analyze: {entry: analyze.py, python: '>=3.10', results: nutascii}
+metrics:
+- {id: tpd, unit: s, better: lower, tolerance: {rel: 5.0e-2}, description: Delay from the input rising to the output falling}
+- {id: power, unit: W, better: lower, tolerance: {rel: 5.0e-2}, description: Average power from the supply}
+parameters:
+  vdd: {unit: V, description: Supply voltage, default: 1.8}
+options:
+  temp: {description: Temperature in degrees Celsius, default: 27}

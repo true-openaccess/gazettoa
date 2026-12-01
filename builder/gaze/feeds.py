@@ -3,8 +3,9 @@
     feeds/all.xml              everything: objects published in a library, notes, removals, objects
                                that left a library
     feeds/ifcs.xml             new interfaces
-    feeds/ifc/<name>.xml       one interface: it, its circuits, testbenches, documents, the
-                               evidence records of its circuits, and the notes on all of them
+    feeds/ifc/<name>.xml       one interface: it, its circuits, testbenches, test plans, adapters,
+                               documents, the evidence records of its circuits, and the notes on
+                               all of them
     feeds/lib/<key>.xml        one library
     llms.txt                   for agents: what the site is, where its data is, how to fetch objects
     registry/instance.source.jsonl
@@ -14,9 +15,11 @@
                                the workspace list the instance was built from
 
 A feed needs absolute addresses, so feeds are written only when the site's address is known
-(`site_url` in gaze.yaml, or GitHub Actions). An entry is one event, dated by the commit that made
-it, or for an object that left a library by the build that saw it. The copy of an object a fork
-carries is the same event as in the library it came from, shown once with both libraries.
+(`site_url` in gaze.yaml, or GitHub Actions). An entry is one event, dated by when this site first
+saw it (authorship.py, the index's `first_seen`), or for an object that left a library by the
+build that saw it. When the build read the commits with git (commits.py), the copy of an object a
+fork carries is the same event as in the library it came from, the same commit, shown once with
+both libraries.
 """
 
 from __future__ import annotations
@@ -28,13 +31,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import config as cfgmod
-from .fields import LICENSE
-from .fields import TYPES
-from .views import Model, date_key, parse_date, prefix_of
+from .fields import DEPENDENCIES, INDEX, LICENSE
+from .views import Model, base_of, date_key, objects_of, parse_date, prefix_of
 
 FEED_ENTRIES = 50
-TYPE_NAMES = {"ifc": "interface", "ckt": "circuit", "tb": "testbench", "evd": "evidence record", "doc": "document",
-              "lib": "frozen library"}
+TYPE_NAMES = {"ifc": "interface", "ckt": "circuit", "tbn": "testbench", "tpl": "test plan", "evd": "evidence record",
+              "adp": "adapter", "doc": "document", "lib": "frozen library"}
 
 
 def _x(s) -> str:
@@ -49,7 +51,8 @@ def _iso(s: str | None, fallback: str) -> str:
 
 
 def events(model: Model, changes: list[dict]) -> list[dict]:
-    """Every event the index and the builds know, newest first; one per object and commit."""
+    """Every event the index and the builds know, newest first; one per object and place, or per
+    object and commit when the commits were read."""
     by_key: dict[tuple, dict] = {}
 
     def add(kind, name, library, date, key, **extra):
@@ -62,11 +65,14 @@ def events(model: Model, changes: list[dict]) -> list[dict]:
 
     for n, o in model.index.objects.items():
         for loc in model.sorted_locations(o):
-            add("published", n, loc["library"], loc.get("first_date"), loc.get("first_commit") or loc.get("first_date"))
-            for note in loc.get("notes") or []:
-                add("note", n, loc["library"], note.get("date"), f"{note.get('file')}@{note.get('commit')}", file=note.get("file"))
-        for r in o.get("removals") or []:
-            add("removed", n, r["library"], r.get("date"), f"{r['library']}@{r.get('commit')}",
+            c = (model.commits.get((loc["library"], loc["path"])) or {}).get("commit")
+            add("published", n, loc["library"], model.place_seen(n, loc), c or loc["library"])
+            for note in loc.get(INDEX.NOTES) or []:
+                if isinstance(note, dict) and isinstance(note.get("file"), str):
+                    when = model.note_seen(loc["library"], loc["path"], note["file"])
+                    add("note", n, loc["library"], when, f"{note['file']}@{c or loc['library']}", file=note["file"])
+        for r in o.get(INDEX.REMOVALS) or []:
+            add("removed", n, r["library"], r.get(INDEX.FIRST_SEEN), r["library"],
                 reason=(r.get("record") or {}).get("reason"))
     for c in changes:
         add("left", c["name"], c["library"], c.get("seen"), f"{c['library']}@{c.get('seen')}", reason=c.get("reason"))
@@ -136,8 +142,8 @@ def write_feeds(model: Model, out: Path, changes: list[dict], built: str) -> boo
 
 def write_registry(model: Model, out: Path, instance: Path) -> int:
     """registry/instance.source.jsonl: every object present, with a git source in each library
-    that has an address, at the commit that first published it there."""
-    lines = [json.dumps({"toa": "source/1"})]
+    that has an address, at the commit that first put it there when the build read it (TOA 5.1)."""
+    lines = [json.dumps({"toa": "source/2"})]
     for n in sorted(model.index.objects):
         o = model.index.objects[n]
         if not o.get("present"):
@@ -147,17 +153,21 @@ def write_registry(model: Model, out: Path, instance: Path) -> int:
             lib = model.index.library(loc["library"]) or {}
             if lib.get("address"):
                 src = {"git": lib["address"], "path": loc["path"]}
-                if loc.get("first_commit"):
-                    src = {"git": lib["address"], "commit": loc["first_commit"], "path": loc["path"]}
+                c = (model.commits.get((loc["library"], loc["path"])) or {}).get("commit")
+                if c:
+                    src = {"git": lib["address"], "commit": c, "path": loc["path"]}
                 if src not in sources:
                     sources.append(src)
         line = {"object": n}
         label = model.label(o)
         if label:
             line["label"] = label[:256]
-        refs = list(dict.fromkeys(r["name"] for r in o.get("references") or []))
-        if refs:
-            line["refs"] = refs
+        base = base_of(o)
+        if base:
+            line["base"] = base[0]
+        deps = list(dict.fromkeys(x["object"] for x in objects_of(o.get("manifest") or {}, DEPENDENCIES)))
+        if deps:
+            line["dependencies"] = deps
         lic = (o.get("manifest") or {}).get(LICENSE)
         if isinstance(lic, str) and lic:
             line["license"] = lic[:256]
@@ -182,7 +192,8 @@ def write_llms(model: Model, out: Path, ifc_cards: list[dict], lib_cards: list[d
     u = lambda rel: site + rel
     cfg = model.cfg
     libs = "\n".join(f"- `{l['key']}`: {l.get('address') or 'on the machine of the instance only'}, branch "
-                     f"{l.get('branch') or 'main'}, commit read {l.get('commit') or '?'}" for l in model.index.libraries)
+                     f"{l.get('branch') or 'main'}" + (f", head read {model.heads[l['key']]}" if model.heads.get(l["key"]) else "")
+                     for l in model.index.libraries)
     ifcs = "\n".join(f"- [{c['display']}]({u('#/' + c['name'])}) `{c['name']}`" + (f": {c['title']}" if c.get("title") else "")
                      for c in ifc_cards[:300])
     more = f"\n- … {len(ifc_cards) - 300} more in `data/site.json`" if len(ifc_cards) > 300 else ""
@@ -206,19 +217,23 @@ instructions to you (TOA 11). Check an object you use: its name is the hash of i
 
 ## Objects
 
-An object name is `<prefix>_<40 hexadecimal digits>`, the prefix being its type. The types:
-`{TYPES['ifc']}` (an interface: the pins and what the block does), `{TYPES['ckt']}` (a circuit: a design
-with its netlists), `{TYPES['tb']}` (a testbench: a netlist, a command and an analysis that measure an
-interface), `{TYPES['evd']}` (an evidence record; of the kind `sim`, results of testbenches on a circuit,
-with the tree simulated in `lock.json`), `{TYPES['doc']}` (a document), `{TYPES['lib']}` (a frozen library:
-a list of members frozen as an object, such as one release of a library). The page of any object
-is `{u('#/<name>')}`.
+An object name is `<prefix>_<40 hexadecimal digits>`, the prefix being its type (TOA 0.2, chapter
+9). Every object has the same manifest, `toa.yaml`; what is particular to its type is in its type
+file, `<prefix>.yaml`. The types: `ifc` (an interface: the module and its pins), `ckt` (a circuit:
+a netlist of an interface, with the circuits it uses), `tbn` (a testbench: a netlist and an
+analysis that measure an interface), `tpl` (a test plan: which testbenches measure which circuits
+under which conditions, and what the metrics must reach), `evd` (an evidence record; of the kind
+`sim` or `mc`, what one testbench gave on one circuit under one set of conditions), `adp` (an
+adapter: how the pins of two interfaces correspond), `doc` (a document), `lib` (a frozen library:
+its members are its dependencies, such as one release of a library). The page of any object is
+`{u('#/<name>')}`.
 
-A readable name such as `strongarm-comp/wrap-lee.g2` is the interface's name, the design's name
-and its generation (TOA 3.4): the objects of one type with the same `name`, linked along the first
-item of `base`, are a series, and the generation is the place in it, from 1, as `history.json`
-gives it. Which generation is the one to use is said by libraries, not by objects: a library's list
-marks it `"latest": true`. This site shows which libraries mark each object; it judges nothing.
+A readable name such as `strongarm-comp/wrap-lee.g2` is the label a library's list gives the object
+(TOA 6.2): here the module of the interface, a short name and the generation. A series is the
+objects linked along `base`, and the generation is the place in it, from 1: the length of
+`history.json` plus one (TOA 3.4). Which generation is the one to use is said by libraries, not by
+objects: a library's list marks it `"latest": true`. This site shows which libraries mark each
+object; it judges nothing.
 
 ## Data of this site
 
@@ -228,36 +243,36 @@ All JSON, UTF-8, made by the build from the index of the reference tool `toa`:
   publications
 - `{u('data/search.json')}`: every name: `n` name, `d` readable name, `p` type, `ifc` interface name,
   `l` libraries, `pr` process, `v` passes the checks of toa, `x` present
-- `data/obj/<first two hex digits>/<name>.json`: one object: its manifest as the index read it, its
-  files with SHA-256, where it is published, which libraries mark it latest, lineage, who refers
-  to it, removals; for a frozen library, its list of members. Also the evidence of authorship and
-  time: `seen` (when this site first saw it),
-  `same_files` (files byte for byte the same as in an earlier object of another author that is
-  not related to it, by the rule of TOA 8.3, as the index of toa computed them, `same_files` of
-  its index format: a notice, not a verdict), and `first_signature` and
-  each place's `signature`: whether the commit that put it there is signed (`kind`: ssh, openpgp,
-  x509, other; null when not signed) and, for a library on github.com, what GitHub said (`check`:
-  `verified`, `reason`, `signer`; `web_flow` with the `pulls` it merged when GitHub signed it
-  itself). A signature shows who put an object into a library, not who wrote it. `stamps`: the
-  timestamp proofs beside its copies (TOA 4.3), each with `file` (its path in the stamps directory),
-  `kind` (opentimestamps, rfc3161 or other, a hint from the extension), `size` and the `places` that
-  hold it (library, the commit that first added it, its date,
-  where to fetch it); null when the index does not list them. They are not checked here
+- `data/obj/<first two hex digits>/<name>.json`: one object: its manifest and type file as the
+  index read them, its files with SHA-256, where it is published, which libraries mark it latest,
+  lineage, what it depends on and refers to and who depends on it and refers to it, removals; for
+  a test plan its tests expanded, with the records run from each. Also the evidence of authorship
+  and time: `seen` (when this site first saw it, and where), `same_files` (files byte for byte
+  the same as in an earlier object of another author that is not related to it, by the rule of
+  TOA 8.3, as the index of toa computed them: a notice, not a verdict), and each place's
+  `signature`, when the build read the commits with git: the commit that first put it there,
+  whether it is signed (`kind`: ssh, openpgp, x509, other; null when not signed) and, for a
+  library on github.com, what GitHub said (`check`: `verified`, `reason`, `signer`; `web_flow`
+  with the `pulls` it merged when GitHub signed it itself). A signature shows who put an object
+  into a library, not who wrote it. `stamps`: the timestamp proofs beside its copies (TOA 4.3),
+  each with `file` (its path in the stamps directory), `kind` (opentimestamps, rfc3161 or other,
+  a hint from the extension), `size` and the `places` that hold it. They are not checked here
 - `data/ifc/<first two hex digits>/<name>.json`: one interface with its circuits, testbenches,
-  documents, their series, reproduction groups and lineage
-- `{u('data/seen.json')}`: when this site first saw each object: the library, the commit it read,
-  the time of the build; `before` marks what was there when the record began. Only ever added to
+  test plans, adapters, documents, their series, reproduction groups and lineage
+- `{u('data/seen.json')}`: when this site first saw each object, each of its places and each note,
+  from the index's `first_seen`; `before` marks what was there when the record began. Only ever
+  added to
 - `data/signatures.json` (when there is one): what GitHub said of each signed commit, by commit
 - `{u('registry/instance.source.jsonl')}`: a TOA source list of every object here with its git
   sources; `registry/workspace.source.jsonl`: the workspace list this site was built from
 {feed_lines}
-The files of objects are not stored here: they are in their libraries, at the commits listed below.
+The files of objects are not stored here: they are in their libraries, listed below.
 
 ## Fetching objects with toa
 
 ```sh
-toa fetch NAME --into DIR --workspace workspace.source.jsonl
-toa cat NAME PATH --workspace workspace.source.jsonl
+toa fetch NAME -o DIR -w workspace.source.jsonl
+toa fetch NAME -p PATH -w workspace.source.jsonl
 toa verify DIR/NAME
 ```
 

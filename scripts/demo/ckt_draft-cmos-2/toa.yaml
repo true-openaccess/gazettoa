@@ -1,0 +1,13 @@
+toa: 1
+type: ckt
+title: CMOS inverter with a wider p-channel transistor
+description: The next version of cmos, with a wider p-channel transistor for closer rise and fall times.
+tags: [demo]
+author: Gazettoa
+license: CC0-1.0
+base: ckt_draft-cmos
+dependencies:
+  toa:
+  - ifc_draft-inv
+  file:
+  - {file: demo-devices.spice, match: ['Gazettoa demo devices 1.0']}

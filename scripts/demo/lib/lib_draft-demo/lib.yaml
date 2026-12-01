@@ -1,0 +1,13 @@
+members:
+  $(ifc_draft-inv): {label: inv, group: inv}
+  $(ifc_draft-buf2): {label: buf2, group: buf2}
+  $(ifc_draft-inv-alt): {label: inv-alt, group: inv}
+  $(adp_draft-inv-alt): {label: inv/inv-alt, group: inv}
+  $(ckt_draft-cmos): {label: inv/cmos.g1, group: inv}
+  $(ckt_draft-cmos-2): {label: inv/cmos.g2, group: inv}
+  $(ckt_draft-cmos-x2): {label: inv/cmos-x2.g1, group: inv}
+  $(ckt_draft-cmos-lp): {label: inv/cmos-lp.g1, group: inv}
+  $(ckt_draft-two-inv): {label: buf2/two-inv.g1, group: buf2}
+  $(tbn_draft-inv-char): {label: inv/char.g1, group: inv}
+  $(tbn_draft-buf2-delay): {label: buf2/delay.g1, group: buf2}
+  $(tpl_draft-inv-char): {label: inv/char-plan.g1, group: inv}

@@ -1,0 +1,108 @@
+{
+  "toa-index": 4,
+  "name": "ifc_afe8e160fd6d950d8b1523099bab2640b4526e25",
+  "prefix": "ifc",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "400b64e72d4063a3e4819709eaa29d2f1009f30632ff05cb8ebd8480c0703813",
+  "manifest": {
+    "toa": 1,
+    "type": "ifc",
+    "title": "Dynamic latch comparator",
+    "license": "CC0-1.0",
+    "description": "A comparator of one dynamic latch stage."
+  },
+  "type_file": {
+    "module": "dyn-latch-cmp",
+    "pins": [
+      {
+        "name": "inp",
+        "kind": "analog",
+        "direction": "in"
+      },
+      {
+        "name": "inn",
+        "kind": "analog",
+        "direction": "in"
+      },
+      {
+        "name": "clk",
+        "kind": "digital",
+        "direction": "in"
+      },
+      {
+        "name": "outp",
+        "kind": "digital",
+        "direction": "out"
+      },
+      {
+        "name": "outn",
+        "kind": "digital",
+        "direction": "out"
+      },
+      {
+        "name": "vdd",
+        "kind": "supply"
+      },
+      {
+        "name": "vss",
+        "kind": "ground"
+      }
+    ]
+  },
+  "title": "Dynamic latch comparator",
+  "references": [],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "ifc.yaml",
+      "size": 306,
+      "blob": "1c6e4aad0dab380e3f754b21d2f6b62f280dd3d5",
+      "sha256": "8fc302a9c1d4f8b7cf6961168e986c9926249aa4b7da5c90d4615fe887d563e6"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 120,
+      "blob": "4ca98d0734577f9128d618604841b18736b2c19a",
+      "sha256": "fd989bd9f31a90d2ff8c403006ac6e4659115ad2c007d24ac6c86349208b27ab"
+    }
+  ],
+  "locations": [
+    {
+      "library": "lee",
+      "path": "ifc_afe8e160fd6d950d8b1523099bab2640b4526e25",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "ifc_afe8e160fd6d950d8b1523099bab2640b4526e25.source.jsonl",
+      "label": "dyn-latch-cmp",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [
+    {
+      "name": "ckt_32f0677da570d11605bfc8af17b78ef37775b955",
+      "at": "toa.yaml:dependencies/toa/0"
+    }
+  ],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

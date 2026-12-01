@@ -2,7 +2,8 @@
 //
 // The builder says what the table holds (builder/gaze/selection.py): the columns, each with its
 // kind (text, number, date, latest, libraries, metric), one row per circuit, the metrics of each
-// circuit per set of conditions, and its targets with the sets of conditions each holds under.
+// circuit per set of conditions, and the requirements test plans set on it, with the sets of
+// conditions each holds under (TOA 15.2).
 // This file only draws what it is given, so it names no field of a manifest. What the reader
 // chooses (conditions, columns, filters, sort, earlier generations, plot) is kept per interface
 // while the page is open.
@@ -36,26 +37,26 @@ function stateOf(ifc, sel) {
 const valueOf = (s, r, c) => (c.kind === "metric" ? ((r.conds[s.cond] || {}).values || {})[c.key] : r.values[c.key]);
 const marksOf = (s, r, c) => ((r.conds[s.cond] || {}).marks || {})[c.key] || {};
 const label = c => (c.kind === "metric" ? c.label : t(c.label));
-const plain = c => (c.kind === "metric" ? `${c.group ? c.group + "." : ""}${c.label}${c.unit ? ` (${c.unit})` : ""}` : t(c.label));
+const plain = c => (c.kind === "metric" ? `${c.group ? c.group + ": " : ""}${c.label}${c.unit ? ` (${c.unit})` : ""}` : t(c.label));
 const display = (r, names) => (names[r.ckt] ? names[r.ckt][0] : r.ckt);
 
-/** The targets of a row on a metric that hold under the conditions chosen (conds null: under every set). */
-const targetsOf = (s, r, c) => ((r.targets || {})[c.key] || []).filter(x => x.conds === null || x.conds === undefined || x.conds.includes(s.cond));
+/** The requirements on a row's metric that hold under the conditions chosen. */
+const targetsOf = (s, r, c) => ((r.targets || {})[c.key] || []).filter(x => (x.conds || []).includes(s.cond));
 const meets = (x, v) => (x.min === null || x.min === undefined || v >= x.min) && (x.max === null || x.max === undefined || v <= x.max);
 function boundText(x) {
   const lo = x.min !== null && x.min !== undefined, hi = x.max !== null && x.max !== undefined;
   return lo && hi ? `${fmtNum(x.min)} – ${fmtNum(x.max)}` : lo ? `≥ ${fmtNum(x.min)}` : `≤ ${fmtNum(x.max)}`;
 }
 
-/** The targets beside a value: met, missed, or with no value to judge. */
+/** The requirements beside a value: met, missed, or with no value to judge. */
 function targetsHtml(tg, v) {
   if (!tg.length) return "";
   const has = typeof v === "number" && Number.isFinite(v);
   const ok = has && tg.every(x => meets(x, v));
   const cls = !has ? "" : ok ? " ok" : " miss";
-  const what = !has ? t("Target of this circuit") : ok ? t("Meets the target of this circuit") : t("Misses the target of this circuit");
-  const tip = `${what}: ${tg.map(x => boundText(x) + (x.preset ? ` (${t("preset {p}", { p: x.preset })})` : "")).join(", ")}`;
-  return `<span class="sel-tgt${cls}" title="${esc(tip)}">${!has ? esc(t("target")) + " " : ""}${esc(tg.map(boundText).join(", "))}</span>`;
+  const what = !has ? t("Requirement of a test plan") : ok ? t("Meets the requirement of a test plan") : t("Misses the requirement of a test plan");
+  const tip = `${what}: ${tg.map(x => boundText(x) + (x.test ? ` (${t("test {p}", { p: x.test })})` : "")).join(", ")}`;
+  return `<span class="sel-tgt${cls}" title="${esc(tip)}">${!has ? esc(t("required")) + " " : ""}${esc(tg.map(boundText).join(", "))}</span>`;
 }
 
 /* ------------------------------------------------------------------ filtering and sorting */
@@ -267,8 +268,8 @@ function plotHtml(s, sel, rows, names) {
   const pts = rows.map(r => ({ r, x: num(valueOf(s, r, cx)), y: num(valueOf(s, r, cy)) })).filter(p => p.x !== null && p.y !== null);
   const logX = s.logX && pts.every(p => p.x > 0), logY = s.logY && pts.every(p => p.y > 0);
   if (!pts.length) return `<div class="sel-plot">${controls}<p class="empty">${esc(t("No row has both values."))}</p></div>`;
-  // the targets of the circuits plotted on each axis (B36), each bound once, with the circuits that
-  // have it; a dot that misses a target of its own circuit is ringed
+  // the requirements on the circuits plotted on each axis (TOA 15.2), each bound once, with the
+  // circuits that have it; a dot that misses a requirement on its own circuit is ringed
   const bounds = (c, log) => {
     const out = new Map();
     if (c.kind !== "metric") return [];
@@ -307,14 +308,14 @@ function plotHtml(s, sel, rows, names) {
     const pf = pareto(pts, cx.better, cy.better);
     if (pf.length >= 2) front = `<polyline class="sc-front" points="${pf.map(p => `${fx(p.x)},${fy(p.y)}`).join(" ")}"/>`;
   }
-  const tgtTip = (c, b) => `${t("Target of {n}", { n: b.rows.join(", ") })}: ${plain(c)} ${b.side === "max" ? "≤" : "≥"} ${fmtNum(b.v)}`;
+  const tgtTip = (c, b) => `${t("Requirement on {n}", { n: b.rows.join(", ") })}: ${plain(c)} ${b.side === "max" ? "≤" : "≥"} ${fmtNum(b.v)}`;
   const tgts = [
     ...tx.map(b => `<line class="sc-tgt" x1="${fx(b.v)}" x2="${fx(b.v)}" y1="${T}" y2="${H - B}"><title>${esc(tgtTip(cx, b))}</title></line><text class="sc-tgt-label" x="${fx(b.v) + 4}" y="${T + 10}">${b.side === "max" ? "≤" : "≥"} ${esc(fmtNum(b.v))}</text>`),
     ...ty.map(b => `<line class="sc-tgt" x1="${L}" x2="${W - R}" y1="${fy(b.v)}" y2="${fy(b.v)}"><title>${esc(tgtTip(cy, b))}</title></line><text class="sc-tgt-label" x="${W - R - 4}" y="${fy(b.v) - 4}" text-anchor="end">${b.side === "max" ? "≤" : "≥"} ${esc(fmtNum(b.v))}</text>`),
   ].join("");
   const dots = pts.map(p => {
     const miss = misses(p);
-    const tip = `${display(p.r, names)}: ${plain(cx)} ${fmtNum(p.x)}, ${plain(cy)} ${fmtNum(p.y)}${miss ? ` (${t("misses a target of its own")})` : ""}`;
+    const tip = `${display(p.r, names)}: ${plain(cx)} ${fmtNum(p.x)}, ${plain(cy)} ${fmtNum(p.y)}${miss ? ` (${t("misses a requirement on it")})` : ""}`;
     return `<a href="#/${esc(p.r.ckt)}">${miss ? `<circle class="sc-miss" cx="${fx(p.x)}" cy="${fy(p.y)}" r="9"/>` : ""}<circle class="sc-dot sc-c${ci(p)}" cx="${fx(p.x)}" cy="${fy(p.y)}" r="6"><title>${esc(tip)}</title></circle></a>`;
   }).join("");
   const svg = `<svg class="sc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("Scatter plot"))}: ${esc(plain(cx))}, ${esc(plain(cy))}">
@@ -324,7 +325,7 @@ function plotHtml(s, sel, rows, names) {
     ${tgts}${front}${dots}</svg>`;
   const legend = s.color ? `<div class="sc-legend">${cats.map((c, i) => `<span><i class="sc-c${i % PALETTE}"></i>${esc(c || "—")}</span>`).join("")}</div>` : "";
   const note = (front ? `<p class="faint">${esc(t("The line joins the rows no other row beats on both axes, each in the direction its metric is better."))}</p>` : "")
-    + (tx.length || ty.length ? `<p class="faint">${esc(t("A dashed red line is a target of the circuits plotted, under the conditions chosen; each circuit has its own. A ringed dot misses a target of its own circuit."))}</p>` : "");
+    + (tx.length || ty.length ? `<p class="faint">${esc(t("A dashed red line is a requirement a test plan sets on the circuits plotted, under the conditions chosen. A ringed dot misses a requirement on its own circuit."))}</p>` : "");
   return `<div class="sel-plot">${controls}${svg}${legend}${note}</div>`;
 }
 

@@ -1,0 +1,5 @@
+kind: ifc
+ifc:
+- ifc_draft-inv
+- ifc_draft-inv-alt
+pins: {a: in, "y": out, vdd: vdd, vss: vss}

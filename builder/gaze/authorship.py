@@ -3,13 +3,16 @@
 TOA does not judge who may sign a work, and nothing here is a verdict. Beside each object the
 build gives three kinds of evidence:
 
-- **When this site first saw it** (data/seen.json): the library, the commit this site read and
-  the time of the build. The record is kept from build to build and only ever added to. It is the
-  record of whoever runs this site, not a proof by a third party; the dates of commits are written
-  by the committers and prove less still.
-- **Who signed the commit that put it into each library** (data/signatures.json): the index says
-  whether that commit is signed and in which format, unverified (TOA 6.3, 8.3). For a library on
-  github.com, the build asks GitHub whether the signature verified and for which account, once
+- **When this site first saw it** (data/seen.json): the time the index of this site first saw the
+  object, and each library it is in (`first_seen` of the index, TOA 8.3), and the library it was
+  seen in first; and when each note beside it was first seen. The index keeps its times from run
+  to run in its own directory, and this record keeps them beyond: it is kept from build to build
+  and only ever added to, also when the index is built again from nothing. It is the record of
+  whoever runs this site, not a proof by a third party.
+- **Who signed the commit that put it into each library** (data/signatures.json): which commit
+  first put the object at its path, and whether that commit is signed and in which format, are
+  read with git by the build (commits.py), not by the index (TOA 8.3, decision B50). For a library
+  on github.com, the build asks GitHub whether the signature verified and for which account, once
   per commit (`github_signature_check`, with the token of the Actions job). A commit GitHub signed
   itself when merging on the web (`web-flow`) names GitHub, not a person: the pull request it
   merged and its author are kept beside it. A signature shows who put an object into a library,
@@ -29,7 +32,7 @@ import urllib.request
 from .config import split_address
 from .fields import INDEX
 
-SEEN_FORMAT = "gaze-seen/1"
+SEEN_FORMAT = "gaze-seen/2"
 SIG_FORMAT = "gaze-signatures/1"
 GITHUB_API = "https://api.github.com/"
 SIG_MAX = 400             # commits asked of GitHub per build; the rest wait for the next one
@@ -37,30 +40,41 @@ SIG_MAX = 400             # commits asked of GitHub per build; the rest wait for
 
 # ------------------------------------------------------------------ when this site first saw it
 
-def update_seen(model, prev: dict | None, built: str) -> dict:
-    """The record of when this site first saw each object, from the previous one and this build.
+def _time(x, fallback: str) -> str:
+    return x if isinstance(x, str) and x else fallback
 
-    An object present now and not in the record is added with this build's time, the library it
-    is first in (by the index's `first`) and the commit this build read of that library. A record
-    started now marks everything already there `before`: it was there when the record began, not
-    first seen that day."""
+
+def update_seen(model, prev: dict | None, built: str) -> dict:
+    """The record of when this site first saw each object, each of its places and each note, from
+    the previous record and this build.
+
+    What is new to the record takes the time the index first saw it (`first_seen`), or for a note,
+    which the index gives no time, the start of the index's run. A record started now marks every
+    object already there `before`: it was there when the record began, not first seen that day."""
     ok = isinstance(prev, dict) and prev.get("format") == SEEN_FORMAT and isinstance(prev.get("objects"), dict)
     objs = {n: e for n, e in (prev["objects"].items() if ok else []) if isinstance(e, dict) and isinstance(e.get("seen"), str)}
+    notes = {k: t for k, t in ((prev.get("notes") or {}).items() if ok and isinstance(prev.get("notes"), dict) else []) if isinstance(t, str)}
     since = prev.get("since") if ok and isinstance(prev.get("since"), str) else built
+    run = _time(model.index.meta.get("built"), built)
     for n, o in sorted(model.index.objects.items()):
-        if n in objs or not o.get("present"):
+        if not o.get("present"):
             continue
         locs = model.sorted_locations(o)
-        libs = [loc["library"] for loc in locs]
-        lib = (o.get("first") or {}).get("library")
-        if lib not in libs:
-            lib = libs[0] if libs else None
-        rec = (model.index.library(lib) or {}) if lib else {}
-        e = {"seen": built, "library": lib, "commit": rec.get("commit")}
-        if not ok:
-            e["before"] = True
-        objs[n] = e
-    return {"format": SEEN_FORMAT, "since": since, "objects": objs}
+        e = objs.get(n)
+        if e is None:
+            first = min(locs, key=lambda l: (_time(l.get(INDEX.FIRST_SEEN), built), model.order.get(l["library"], 1 << 30))) if locs else None
+            e = {"seen": _time(o.get(INDEX.FIRST_SEEN), built), "library": first["library"] if first else None}
+            if not ok:
+                e["before"] = True
+            objs[n] = e
+        places = e["places"] if isinstance(e.get("places"), dict) else {}
+        for loc in locs:
+            places.setdefault(loc["library"], _time(loc.get(INDEX.FIRST_SEEN), built))
+            for note in loc.get(INDEX.NOTES) or []:
+                if isinstance(note, dict) and isinstance(note.get("file"), str):
+                    notes.setdefault(f"{loc['library']}\u0000{loc['path']}\u0000{note['file']}", run)
+        e["places"] = places
+    return {"format": SEEN_FORMAT, "since": since, "objects": objs, "notes": notes}
 
 
 # ------------------------------------------------------------------ who signed, as GitHub verified it
@@ -75,19 +89,17 @@ def github_repo(address: str | None) -> str | None:
     return hr[1] if hr and hr[0] == "github.com" and _REPO.match(hr[1]) else None
 
 
-def signed_commits(index) -> dict[str, str]:
-    """The signed commits that put a present object into a library on github.com: commit -> owner/name."""
+def signed_commits(model) -> dict[str, str]:
+    """The signed commits that put a present object into a library on github.com, as the build read
+    them with git (commits.py): commit -> owner/name."""
     out: dict[str, str] = {}
-    for _, o in sorted(index.objects.items()):
-        if not o.get("present"):
+    for (key, _path), c in sorted(model.commits.items()):
+        sha = c.get("commit") if isinstance(c, dict) else None
+        if not c.get("signature") or not isinstance(sha, str) or not _SHA.match(sha) or sha in out:
             continue
-        for loc in o.get("locations") or []:
-            sha = loc.get("first_commit")
-            if not loc.get(INDEX.FIRST_SIGNATURE) or not isinstance(sha, str) or not _SHA.match(sha) or sha in out:
-                continue
-            repo = github_repo((index.library(loc.get("library")) or {}).get("address"))
-            if repo:
-                out[sha] = repo
+        repo = github_repo((model.index.library(key) or {}).get("address"))
+        if repo:
+            out[sha] = repo
     return out
 
 

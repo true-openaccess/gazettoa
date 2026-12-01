@@ -1,6 +1,6 @@
 // Gazettoa: the page chrome (top bar, theme, language, quick search), the router, and the
 // filling of slots with files fetched from libraries.
-import { S, t, esc, getJSON, getText, getBytes, decodeText, sha256Hex, rawUrl, st, REG, renderMd, toast, short, prefixOf, NAME_RE, RNL_RECORD, textForViewer, SHOW_MAX, scanTimes } from "./core.js";
+import { S, t, esc, getJSON, getText, getBytes, decodeText, fileState, rawUrl, st, REG, renderMd, toast, short, prefixOf, NAME_RE, RNL_RECORD, textForViewer, SHOW_MAX, scanTimes } from "./core.js";
 import { mountSelection } from "./selection.js";
 import { mountMc } from "./mc.js";
 import { pageHome, pageIfcName, pageIfc, pageObject, pageLibrary, pageSearch, pageUpdates, pageAbout, pageAgent, srcLabel } from "./pages.js";
@@ -184,17 +184,6 @@ document.addEventListener("click", e => {
 document.addEventListener("mouseover", e => { const b = e.target.closest(".qmark"); if (b && !pinned) showHelp(b); });
 document.addEventListener("mouseout", e => { if (!pinned && e.target.closest(".qmark")) pop.hidden = true; });
 
-/* ---------------------------------------------------------------- files from libraries */
-// lock.json (type evd, format lock/1): the tree by path, then the file as written.
-function lockHtml(text) {
-  let lock = null;
-  try { lock = JSON.parse(text); } catch (e) { /* shown as text */ }
-  if (!lock || !Array.isArray(lock.tree)) return `<pre>${esc(text)}</pre>`;
-  const link = n => (typeof n === "string" && NAME_RE.test(n) ? `<a href="#/${esc(n)}" class="mono" title="${esc(n)}">${esc(short(n))}</a>` : esc(String(n ?? "")));
-  const rows = lock.tree.map(r => `<tr><td class="mono">${r.path ? esc(r.path) : `<span class="faint">${esc(t("(the circuit tested)"))}</span>`}</td><td>${link(r.object)}</td><td>${link(r.ifc)}</td><td class="r num">${esc(String(Object.keys(r.files || {}).length))}</td></tr>`).join("");
-  return `<div class="scroll"><table><thead><tr><th>${esc(t("Path"))}</th><th>${esc(t("Circuit"))}</th><th>${esc(t("Interface"))}</th><th class="r">${esc(t("Files"))}</th></tr></thead><tbody>${rows}</tbody></table></div><pre>${esc(text)}</pre>`;
-}
-
 /* ---------------------------------------------------------------- the files panel */
 // A panel registered by pages.js (kind "files"): the files of one object, read from the place
 // chosen (a library, or the site's copy) and checked against the SHA-256 of the index.
@@ -209,8 +198,7 @@ async function loadFile(fs, path) {
   const url = rawUrl(src.raw, path);
   const bytes = await getBytes(url);
   const f = fs.files.find(x => x.path === path);
-  const hash = await sha256Hex(bytes);
-  const state = hash === null ? "unchecked" : f && hash === f.sha256 ? "ok" : "bad";
+  const state = await fileState(bytes, f);
   fs.checked[`${fs.src}\u0000${path}`] = state;
   return { url, bytes, state, text: decodeText(bytes) };
 }
@@ -281,7 +269,7 @@ function mountFiles(panel) {
 // be relied on to fetch files from this site's libraries (a page on this machine, a host
 // without CORS). Text has no sibling files, so the page puts them into it: the files a netlist
 // includes from its own object, and the symbol package of each interface that draws one of its
-// blocks (type ifc: chosen by references, not by the package's name).
+// blocks (TOA 12.3: chosen by the object named, not by the package's name).
 function viewerUrl(params) {
   const u = new URL(S.site.viewer_url || "https://rich-netlist.github.io/rnl/viewer/", location.href);
   for (const [k, x] of Object.entries(params)) u.searchParams.set(k, x);
@@ -302,9 +290,8 @@ async function prepareDrawing(ds, fs) {
     if (!sy.file || !sy.sources.length) continue;
     try {
       const b = await getBytes(rawUrl(sy.sources[0].raw, sy.file.path));
-      const h = await sha256Hex(b);
       const text = decodeText(b);
-      if ((h === null || h === sy.file.sha256) && text !== null) packages.push({ ifc: sy.ifc, text });
+      if ((await fileState(b, sy.file)) !== "bad" && text !== null) packages.push({ ifc: sy.ifc, text });
     } catch (e) { /* drawn without it */ }
   }
   // a circuit is drawn at the subcircuit its first netlist defines; a testbench at its top level
@@ -450,7 +437,6 @@ function hydrate(scope) {
     const url = el.dataset.raw;
     getText(url).then(text => {
       if (el.dataset.kind === "md") el.innerHTML = renderMd(text);
-      else if (el.dataset.kind === "lock") el.innerHTML = lockHtml(text);
       else el.innerHTML = `<pre>${esc(text)}</pre>`;
       if (el.dataset.clamp) clampLong(el);
     }).catch(err => {

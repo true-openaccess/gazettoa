@@ -11,7 +11,9 @@ package says how it is applied in one of two ways, and both are followed:
   interface (a bus of width N is N ports, TOA types/ifc), and the rule gives it the symbol and maps
   its ports;
 - without such a rule, a symbol it defines (`@DEFINE-SYMBOL`): the instance is given that symbol,
-  its terminals in the order the symbol has them, each once (a pin drawn twice is one terminal).
+  each terminal once, as TOA 12.4 reads them: the terminals of all its pins, arrays included, made
+  one set, a name compared without regard to case and a position going to the port at that
+  position, so a supply drawn in two places is one terminal (`terminal_set`).
 
 The netlist uses the standard packages as well, whose fills put the name of each net beside its
 pin. Those fills need pins with a direction; a symbol whose pins have none (as exported from
@@ -96,6 +98,36 @@ def box_svg(name: str, pins: list[dict]) -> str:
     return "".join(parts) + "\n"
 
 
+def ports_of(pins: list[dict]) -> list[str]:
+    """The ports of an interface in order: a pin of width N is N ports (TOA 12.2)."""
+    return [p["name"] if p.get("width", 1) == 1 else f"{p['name']}_{i + 1}" for p in pins for i in range(p.get("width", 1))]
+
+
+def terminal_set(sym_pins: list[dict], ports: list[str]) -> list[tuple[str, object]]:
+    """The terminals of a symbol made one set (TOA 12.4): (key, terminal as written), each port once.
+
+    `rnl catalog` gives each terminal of an array as a pin of its own. A name goes to the port of
+    that name and a number to the port at that position, counted from 1, so the same port written
+    by its name in one place and by its position in another, or by two names that differ only in
+    case, is one terminal drawn in several places; the name is kept over the position. The set is in
+    the order of the ports of the interface, then the terminals that are no port of it."""
+    lower = [x.lower() for x in ports]
+    found: dict[str, object] = {}
+    for t in sym_pins:
+        x = t.get("terminal")
+        if isinstance(x, bool) or x is None or x == "":
+            continue
+        if isinstance(x, (int, float)):
+            k = int(x)
+            key = lower[k - 1] if 1 <= k <= len(ports) else f"#{k}"
+        else:
+            key = str(x).lower()
+        if key not in found or (isinstance(found[key], int) and isinstance(x, str)):
+            found[key] = x if isinstance(x, str) else int(x)
+    order = {k: i for i, k in enumerate(lower)}
+    return sorted(found.items(), key=lambda kv: (order.get(kv[0], len(order)), kv[0]))
+
+
 def _run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True, text=True,
                           timeout=TIMEOUT, encoding="utf-8", errors="replace")
@@ -127,21 +159,24 @@ def render_rnl(rnl: str, text: bytes, name: str, pins: list[dict]) -> tuple[str 
         if len(models) == 1:
             # the package's rule for the instances of one subcircuit: an instance of it, a node on each port
             model = models[0]
-            ports = [p["name"] if p.get("width", 1) == 1 else f"{p['name']}_{i + 1}" for p in pins for i in range(p.get("width", 1))]
+            ports = ports_of(pins)
             if not ports:
                 return None, "the interface has no pins"
             nodes = [t if _NODE.match(t) else f"n{i + 1}" for i, t in enumerate(ports)]
             body = ""
         elif symbols:
-            # a symbol of its own: set it on an instance of no subcircuit in particular
-            want = {p["name"].lower() for p in pins}
-            sym = next((s for s in symbols if {str(t.get("terminal", "")).lower() for t in s.get("pins") or []} == want), symbols[0])
-            terminals = list(dict.fromkeys(str(t.get("terminal", "")) for t in sym.get("pins") or []))
+            # a symbol of its own: set it on an instance of no subcircuit in particular, the
+            # symbol whose terminals are the ports of the interface first
+            ports = ports_of(pins)
+            want = {x.lower() for x in ports}
+            sym = next((s for s in symbols if {k for k, _ in terminal_set(s.get("pins") or [], ports)} == want), symbols[0])
+            terminals = terminal_set(sym.get("pins") or [], ports)
             if not terminals:
                 return None, f"{sym.get('symbol')} has no pins"
-            nodes = [t if _NODE.match(t) else f"n{i + 1}" for i, t in enumerate(terminals)]
+            nodes = [k if _NODE.match(k) else f"n{i + 1}" for i, (k, _) in enumerate(terminals)]
             model = "gaze_symbol"
-            body = f"#X1 @SET-SYMBOL(terminals=[{', '.join(q(t) for t in terminals)}]) {sym['symbol']}; "
+            written = ", ".join(q(t) if isinstance(t, str) else str(t) for _, t in terminals)
+            body = f"#X1 @SET-SYMBOL(terminals=[{written}]) {sym['symbol']}; "
         else:
             return None, "symbol.rnl defines no symbol, nor a rule for the instances of one subcircuit"
         if not re.match(r"^[A-Za-z_][^\s;*]*$", model):

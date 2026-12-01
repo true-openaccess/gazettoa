@@ -1,0 +1,11 @@
+toa: 1
+type: ckt
+title: Buffer of two CMOS inverters
+description: Two instances of the circuit cmos, drawn with the symbol of the interface inv.
+tags: [demo]
+author: Gazettoa
+license: CC0-1.0
+dependencies:
+  toa:
+  - ifc_draft-buf2
+  - ckt_draft-cmos

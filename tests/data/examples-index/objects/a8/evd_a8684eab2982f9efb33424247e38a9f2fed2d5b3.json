@@ -1,0 +1,141 @@
+{
+  "toa-index": 4,
+  "name": "evd_a8684eab2982f9efb33424247e38a9f2fed2d5b3",
+  "prefix": "evd",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [
+    {
+      "level": "info",
+      "code": "I_EXTERNAL_DEP",
+      "message": "depends on tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322, which is not in this library",
+      "path": "evd_a8684eab2982f9efb33424247e38a9f2fed2d5b3/toa.yaml:dependencies/toa/1",
+      "spec": "6.4",
+      "library": "alice"
+    }
+  ],
+  "sha256": "92802f28c168c2c7f252fb50d28e09f9686ba7e0d33662f1baa7b7ce271d4a01",
+  "manifest": {
+    "toa": 1,
+    "type": "evd",
+    "title": "StrongARM comparator offset over corners, offset/tt/cold",
+    "license": "CC0-1.0",
+    "author": "Alice Zhang",
+    "dependencies": {
+      "toa": [
+        "ckt_2ae5b68c15ab6ad54291fff4283c5516c96c242c",
+        "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322"
+      ],
+      "file": [
+        {
+          "file": "models.lib",
+          "match": [
+            "example models 1.0"
+          ]
+        }
+      ]
+    },
+    "references": {
+      "toa": [
+        "tpl_312329eab288c57963c86e7cf8804f581730f2e5"
+      ]
+    }
+  },
+  "type_file": {
+    "kind": "sim",
+    "dut": "ckt_2ae5b68c15ab6ad54291fff4283c5516c96c242c",
+    "tbn": "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322",
+    "conditions": {
+      "parameters": {
+        "vdd": 1.8
+      },
+      "options": {
+        "temp": -40
+      },
+      "models": [
+        {
+          "file": "models.lib",
+          "section": "tt"
+        }
+      ]
+    },
+    "environment": {
+      "simulator": {
+        "name": "spectre",
+        "version": "23.1.0",
+        "command": "spectre input.scs +aps -format psfascii -raw results"
+      },
+      "analysis": {
+        "python": "3.11.9"
+      }
+    },
+    "metrics": {
+      "offset": 0.0017
+    }
+  },
+  "title": "StrongARM comparator offset over corners, offset/tt/cold",
+  "references": [
+    {
+      "name": "ckt_2ae5b68c15ab6ad54291fff4283c5516c96c242c",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    },
+    {
+      "name": "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322",
+      "at": "toa.yaml:dependencies/toa/1",
+      "kind": "dependency"
+    },
+    {
+      "name": "tpl_312329eab288c57963c86e7cf8804f581730f2e5",
+      "at": "toa.yaml:references/toa/0",
+      "kind": "reference"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "evd.yaml",
+      "size": 397,
+      "blob": "159444f439beb00b5726ddd9ee5f64d7c4d5d401",
+      "sha256": "624a7317969af30fba5882df022eb35684b2fe121ad8a31dbb87bde146834146"
+    },
+    {
+      "path": "toa.yaml",
+      "size": 367,
+      "blob": "50c7b439f850187f0917fbaf6458a278f7d15dea",
+      "sha256": "71ff198e17e8cc573af49aa2bfe0ad271393e392c36856f0be46564b643bc0aa"
+    }
+  ],
+  "locations": [
+    {
+      "library": "alice",
+      "path": "evd_a8684eab2982f9efb33424247e38a9f2fed2d5b3",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "evd_a8684eab2982f9efb33424247e38a9f2fed2d5b3.source.jsonl",
+      "label": "strongarm-comp/20261110T1200Z-wrap-off",
+      "latest": false
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [],
+  "referenced_by": [],
+  "base_by": [],
+  "newer": []
+}

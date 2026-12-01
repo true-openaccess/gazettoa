@@ -1,0 +1,15 @@
+toa: 1
+type: tpl
+title: Inverter delay and power
+description: The circuits of inv, at the nominal supply and a low one, with the delay and power each must reach; and a Monte Carlo run of cmos.
+author: Gazettoa
+license: CC0-1.0
+dependencies:
+  toa:
+  - tbn_draft-inv-char
+  - ckt_draft-cmos
+  - ckt_draft-cmos-2
+  - ckt_draft-cmos-x2
+  - ckt_draft-cmos-lp
+  file:
+  - {file: demo.lib, match: ['Gazettoa demo models 1.0']}

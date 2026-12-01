@@ -1,0 +1,161 @@
+{
+  "toa-index": 4,
+  "name": "tpl_312329eab288c57963c86e7cf8804f581730f2e5",
+  "prefix": "tpl",
+  "present": true,
+  "first_seen": "2026-11-30T08:22:01Z",
+  "valid": true,
+  "problems": [],
+  "sha256": "fe28d5b0a03f0dd836c39625da89bbe059843cecf26d6194be77ae0ee7973556",
+  "manifest": {
+    "toa": 1,
+    "type": "tpl",
+    "title": "StrongARM comparator offset over corners",
+    "license": "CC0-1.0",
+    "dependencies": {
+      "toa": [
+        "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322",
+        "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e"
+      ],
+      "file": [
+        {
+          "file": "models.lib",
+          "match": [
+            "example models 1.0"
+          ]
+        }
+      ]
+    }
+  },
+  "type_file": {
+    "configs": {
+      "offset": {
+        "tbn": "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322",
+        "dut": "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e",
+        "requirements": {
+          "offset": {
+            "max": 0.002
+          }
+        }
+      },
+      "tt": {
+        "models": [
+          {
+            "file": "models.lib",
+            "section": "tt"
+          }
+        ]
+      },
+      "ss": {
+        "models": [
+          {
+            "file": "models.lib",
+            "section": "ss"
+          }
+        ]
+      },
+      "cold": {
+        "options": {
+          "temp": -40
+        }
+      },
+      "hot": {
+        "options": {
+          "temp": 125
+        }
+      }
+    },
+    "tests": [
+      [
+        "offset",
+        [
+          "tt",
+          "ss"
+        ],
+        [
+          "cold",
+          "hot"
+        ]
+      ]
+    ]
+  },
+  "title": "StrongARM comparator offset over corners",
+  "references": [
+    {
+      "name": "tbn_35e15e044ae7968ccd79b466e782f2b2d3b97322",
+      "at": "toa.yaml:dependencies/toa/0",
+      "kind": "dependency"
+    },
+    {
+      "name": "ckt_2aed8d24c82b6fba5ae70c1569b84b42f3bc342e",
+      "at": "toa.yaml:dependencies/toa/1",
+      "kind": "dependency"
+    }
+  ],
+  "base": [],
+  "history": {
+    "listed": [],
+    "verified": [],
+    "declared": [],
+    "nearest": null,
+    "state": "none",
+    "generation": 1,
+    "generation_state": "verified"
+  },
+  "files": [
+    {
+      "path": "toa.yaml",
+      "size": 263,
+      "blob": "5ac90cd4c33e8003490f4267c7ff2e44b27ce822",
+      "sha256": "4ba52c756737b5d87d81d5761bfd658bbd909ed12708b0ad2f17958486050557"
+    },
+    {
+      "path": "tpl.yaml",
+      "size": 371,
+      "blob": "55cfc2678aa4a64dc35c12426e1cffe03a078d7e",
+      "sha256": "686d25f410e0d8c5cde7d2664b93fcce2165dc3e8ee7521e610bcd5f52037cb7"
+    }
+  ],
+  "locations": [
+    {
+      "library": "official",
+      "path": "tpl_312329eab288c57963c86e7cf8804f581730f2e5",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "tpl_312329eab288c57963c86e7cf8804f581730f2e5.source.jsonl",
+      "label": "strongarm-comp/signoff.g1",
+      "latest": true
+    },
+    {
+      "library": "official-chen",
+      "path": "tpl_312329eab288c57963c86e7cf8804f581730f2e5",
+      "first_seen": "2026-11-30T08:22:01Z",
+      "notes": [],
+      "stamps": [],
+      "source_list": "tpl_312329eab288c57963c86e7cf8804f581730f2e5.source.jsonl",
+      "label": "strongarm-comp/signoff.g1",
+      "latest": true
+    }
+  ],
+  "same_files": {
+    "earlier": [],
+    "later": [],
+    "common": []
+  },
+  "removals": [],
+  "depended_by": [
+    {
+      "name": "lib_765ea1552a1287d1f5d404d607adff37cbaa30d4",
+      "at": "toa.yaml:dependencies/toa/3"
+    }
+  ],
+  "referenced_by": [
+    {
+      "name": "evd_a8684eab2982f9efb33424247e38a9f2fed2d5b3",
+      "at": "toa.yaml:references/toa/0"
+    }
+  ],
+  "base_by": [],
+  "newer": []
+}

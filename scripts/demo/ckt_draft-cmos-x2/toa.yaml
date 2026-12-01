@@ -1,0 +1,15 @@
+toa: 1
+type: ckt
+title: CMOS inverter twice as wide
+description: The two transistors of cmos, twice as wide, so faster at more power.
+tags: [demo]
+author: Gazettoa
+license: CC0-1.0
+references:
+  toa:
+  - {object: ckt_draft-cmos, note: the same circuit with transistors twice as wide}
+dependencies:
+  toa:
+  - ifc_draft-inv
+  file:
+  - {file: demo-devices.spice, match: ['Gazettoa demo devices 1.0']}

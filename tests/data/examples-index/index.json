@@ -1,15 +1,13 @@
 {
-  "toa-index": 2,
+  "toa-index": 4,
   "tool": "toa 0.1.0",
-  "standard": "0.1",
-  "built": "2026-11-24T11:51:32Z",
+  "standard": "0.2",
+  "built": "2026-11-30T08:22:06Z",
   "libraries": [
     {
       "key": "official",
       "address": "https://example.org/toa-examples/official.git",
       "branch": "main",
-      "commit": "230188cc30c9442711f2396ef403bb0902a0b198",
-      "date": "2026-11-24T09:00:00+08:00",
       "objects": 5,
       "readable": true
     },
@@ -17,8 +15,6 @@
       "key": "lee",
       "address": "https://example.org/toa-examples/lee.git",
       "branch": "main",
-      "commit": "8a6372d2bd3f8053a21f100261287b857b5a7d2b",
-      "date": "2026-11-14T14:00:00Z",
       "objects": 2,
       "readable": true
     },
@@ -26,8 +22,6 @@
       "key": "alice",
       "address": "https://example.org/toa-examples/alice.git",
       "branch": "main",
-      "commit": "4435296b6115e9f3f57d919ef46769f7a4a83c59",
-      "date": "2026-11-12T12:00:00Z",
       "objects": 3,
       "readable": true
     },
@@ -35,16 +29,21 @@
       "key": "official-chen",
       "address": "https://example.org/toa-examples/official-chen.git",
       "branch": "main",
-      "commit": "9a845a65769269f278a9bc72503aeae60754e4a5",
-      "date": "2026-11-09T08:30:00+08:00",
-      "objects": 6,
+      "objects": 7,
+      "readable": true
+    },
+    {
+      "key": "gaze-demo",
+      "address": "https://example.org/gaze-demo/gaze-demo.git",
+      "branch": "main",
+      "objects": 22,
       "readable": true
     }
   ],
   "counts": {
-    "objects": 12,
-    "valid": 12,
-    "names": 13
+    "objects": 34,
+    "valid": 34,
+    "names": 35
   },
   "alarms": [],
   "same_files": {

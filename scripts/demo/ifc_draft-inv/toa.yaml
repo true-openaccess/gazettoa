@@ -1,0 +1,5 @@
+toa: 1
+type: ifc
+title: Inverter
+description: A logic inverter, the smallest block of the demo library of Gazettoa.
+license: CC0-1.0

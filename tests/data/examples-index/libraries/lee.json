@@ -5,18 +5,16 @@
   ],
   "address": "https://example.org/toa-examples/lee.git",
   "branch": "main",
-  "commit": "8a6372d2bd3f8053a21f100261287b857b5a7d2b",
-  "date": "2026-11-14T14:00:00Z",
-  "previous": null,
   "readable": true,
   "library_yaml": null,
   "includes": [],
   "objects": [
-    "ckt_4fc19b9fa24339682172aa51ef465bdaff46fe34",
-    "ifc_4915f191ad95b57dd34a628ab49030a457d91398"
+    "ckt_32f0677da570d11605bfc8af17b78ef37775b955",
+    "ifc_afe8e160fd6d950d8b1523099bab2640b4526e25"
   ],
   "removed": [
-    "ckt_3c536534c19f4fd08f986bf49cac879d98f62da4"
+    "ckt_6ccf38f6d97ee6908763b83eac18e74521b1fafd"
   ],
+  "gone": [],
   "problems": []
 }
