@@ -3,7 +3,7 @@
 # This file holds only what TOA does not; every key may be left out.
 schema: gaze/instance/1
 title: Gazettoa
-description: The official instance of Gazettoa, the read-only browser for TOA libraries. It reads one demo library for now, zic-adc; pll and risca come back when they move to TOA 0.2.
+description: The official instance of Gazettoa, the read-only browser for TOA libraries. It reads three demo libraries for now: zic-adc, pll and risca.
 # site_url: the address the site is published at. Left out, it is taken from GitHub Actions
 # (https://<owner>.github.io/<repository>/), so a fork needs no change.
 # toa_site: the site of TOA, linked from the home page as "About TOA"; left out, no link

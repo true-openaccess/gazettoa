@@ -1,2 +1,4 @@
 {"toa": "source/2"}
 {"include": "library.source.jsonl", "group": "zic-adc", "branch": "zic-adc", "sources": [{"git": "https://github.com/many-question/my_toa_lib.git"}]}
+{"include": "library.source.jsonl", "group": "pll", "branch": "pll", "sources": [{"git": "https://github.com/many-question/my_toa_lib.git"}]}
+{"include": "library.source.jsonl", "group": "risca", "branch": "risca", "sources": [{"git": "https://github.com/many-question/my_toa_lib.git"}]}

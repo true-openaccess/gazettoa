@@ -45,11 +45,11 @@ concurrency:
 
 env:
   # The reference tool toa is built from its source: the repository TOA_REPO at the commit
-  # TOA_COMMIT (a full commit id; now that of toa v0.2.0), with the Rust version TOA_RUST. The
+  # TOA_COMMIT (a full commit id; now that of toa v0.2.1), with the Rust version TOA_RUST. The
   # executable is kept in the Actions cache under the commit and the Rust version, so each is built
   # once. Until TOA_COMMIT is set, the build stops at the step that builds toa.
   TOA_REPO: https://github.com/true-openaccess/toa
-  TOA_COMMIT: "48f661627c28682922024582fbda8c73dd20d95d"
+  TOA_COMMIT: "a5aafd5b380fc017fa28baeb115177f5fb4505df"
   TOA_RUST: "1.97.1"
   TOA_BIN: ${{ github.workspace }}/.toa-bin
   # The RNL command, to draw the symbols of interfaces: a core release, pinned by SHA-256.
