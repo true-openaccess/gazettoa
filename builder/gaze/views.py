@@ -353,14 +353,17 @@ class Model:
     def newer(self, name: str) -> list[dict]:
         """The newer versions of an object (TOA 7.5), as the index gives them: valid objects that a
         library marks `latest`, whose verified history holds it. Each with the libraries that mark
-        it, those that hold both, and whether its dependencies differ; the newest generation first."""
+        it, those that hold both, and whether its dependencies differ (True, False, or None when
+        unknown, as for a confirmed removal record whose own manifest is not in the index); the
+        newest generation first."""
         out = []
         for e in (self.index.get(name) or {}).get(INDEX.NEWER) or []:
             if not isinstance(e, dict) or not isinstance(e.get("name"), str):
                 continue
             strs = lambda k: [x for x in e.get(k) or [] if isinstance(x, str)]
+            dc = e.get(INDEX.DEPS_CHANGED)
             out.append({"name": e["name"], "libraries": strs(INDEX.MARKED_BY), "together": strs(INDEX.TOGETHER),
-                        "dependencies_changed": e.get(INDEX.DEPS_CHANGED) is True})
+                        "dependencies_changed": dc if isinstance(dc, bool) else None})
         out.sort(key=lambda e: (-(generation(self.index.get(e["name"]) or {}) or 0), e["name"]))
         return out
 

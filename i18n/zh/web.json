@@ -245,6 +245,8 @@
  "Newer versions": "新版",
  "other dependencies": "依赖不同",
  "Its dependencies differ from this one's: look at what changed before you follow it (TOA 7.5).": "它的依赖和这一版不同：跟进之前先看看改了什么（TOA 7.5）。",
+ "cannot tell if dependencies changed": "无法判断依赖是否变化",
+ "This object's own dependencies are not available in the index, so it cannot be told whether the newer version's dependencies differ (TOA 7.5).": "索引里没有本对象自身的依赖明细，因此无法判断新版的依赖是否变化（TOA 7.5）。",
  "Lineage": "来历",
  "From base and history.json. Verified links were followed object by object in this instance; declared ones are only what the object says (TOA 8.3). Newer versions: later generations of its series that a library of this instance marks latest, whose verified history holds this one (TOA 7.5).": "取自 base 和 history.json。核对过的环节在本实例里逐个对象跟过；只是声明的，是对象自己说的（TOA 8.3）。新版：同一支里更晚的、本实例有库标了 latest 的一代，它核对过的来历名单里含本对象（TOA 7.5）。",
  "by its name only": "只按名字",

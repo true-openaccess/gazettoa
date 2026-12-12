@@ -294,6 +294,12 @@ export function symbolFigure(sym, display, { small = false } = {}) {
   return `<figure class="sym-fig${small ? " small" : ""}"><div class="sym-paper"><img src="${esc(sym.svg)}" alt="${esc(t("Symbol of {name}", { name: display }))}" loading="lazy"></div></figure>`;
 }
 
+function newerDepMark(n) {
+  if (n.dependencies_changed === true) return ` ${st("warn", t("other dependencies"), t("Its dependencies differ from this one's: look at what changed before you follow it (TOA 7.5)."))}`;
+  if (n.dependencies_changed === false) return "";
+  return ` ${st("none", t("cannot tell if dependencies changed"), t("This object's own dependencies are not available in the index, so it cannot be told whether the newer version's dependencies differ (TOA 7.5)."))}`;
+}
+
 function lineagePanel(v, names) {
   const h = v.history || {};
   const rows = [];
@@ -307,7 +313,7 @@ function lineagePanel(v, names) {
   }
   if (h.nearest) rows.push([esc(t("Nearest known ancestor")), nameLink(h.nearest, names, { withShort: true })]);
   if (v.base_by && v.base_by.length) rows.push([esc(t("Next versions")), v.base_by.map(n => nameLink(n, names, { withShort: true })).join("<br>")]);
-  if (v.newer && v.newer.length) rows.push([esc(t("Newer versions")), v.newer.map(n => `${nameLink(n.name, names, { withShort: true })} ${latestMark(n.libraries)}${n.dependencies_changed ? ` ${st("warn", t("other dependencies"), t("Its dependencies differ from this one's: look at what changed before you follow it (TOA 7.5)."))}` : ""}`).join("<br>")]);
+  if (v.newer && v.newer.length) rows.push([esc(t("Newer versions")), v.newer.map(n => `${nameLink(n.name, names, { withShort: true })} ${latestMark(n.libraries)}${newerDepMark(n)}`).join("<br>")]);
   if (!rows.length) return "";
   return panel(esc(t("Lineage")) + " " + helpBtn(esc(t("From base and history.json. Verified links were followed object by object in this instance; declared ones are only what the object says (TOA 8.3). Newer versions: later generations of its series that a library of this instance marks latest, whose verified history holds this one (TOA 7.5)."))), bodyDiv(kv(rows)));
 }
@@ -373,8 +379,13 @@ const heldMark = h => (h.value === null || h.value === undefined ? `<span class=
 function agreeMark(m) {
   if (m && m.missing) return st("disputed", t("disagree"), t("Given by some records of the group and not by the other {n}", { n: m.missing }));
   if (!m || m.n < 2) return "";
-  if (m.agree === true) return st("multi", t("agree"), t("spread {s} ≤ tolerance {t}", { s: fmtNum(m.spread), t: fmtNum(m.tol_value) }));
-  if (m.agree === false) return st("disputed", t("disagree"), t("spread {s} > tolerance {t}", { s: fmtNum(m.spread), t: fmtNum(m.tol_value) }));
+  // Keep the compact value in the table, but never round a strict inequality
+  // into two equal values in its explanation.
+  const comparable = Number.isFinite(m.spread) && Number.isFinite(m.tol_value)
+    && (m.spread <= m.tol_value) === m.agree;
+  const values = { s: String(m.spread), t: String(m.tol_value) };
+  if (m.agree === true) return st("multi", t("agree"), comparable ? t("spread {s} ≤ tolerance {t}", values) : "");
+  if (m.agree === false) return st("disputed", t("disagree"), comparable ? t("spread {s} > tolerance {t}", values) : "");
   return st("none", t("no tolerance"));
 }
 const metricMulti = m => (m && m.multi_party ? st("multi", t("Multi-party verified"), t("{n} repositories", { n: m.sources })) : "");

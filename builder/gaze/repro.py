@@ -26,19 +26,30 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from datetime import datetime, timezone
+from fractions import Fraction
 from statistics import median
 
 from .fields import COND, DEPENDENCIES, ENV, EVD, MCSTAT, METRIC, REL, STAT, TBN, kind_of
-
-EPS = 1e-12
 
 
 def _num(v):
     if isinstance(v, bool):
         return None
     if isinstance(v, (int, float)):
-        return float(v)
+        f = float(v)
+        return f if math.isfinite(f) else None
+    return None
+
+
+def _exact_num(v):
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, int):
+        return v
+    if isinstance(v, float) and math.isfinite(v):
+        return v
     return None
 
 
@@ -164,14 +175,43 @@ def conditions_text(c: dict | None) -> str:
     return " ".join(parts)
 
 
-def tolerance(tol: dict | None, ref: float) -> float | None:
+def _tol_parts(tol: dict | None) -> tuple[float, float] | None:
     if not isinstance(tol, dict):
         return None
     a = _num(tol.get(METRIC.TOLERANCE_ABS))
     r = _num(tol.get(METRIC.TOLERANCE_REL))
     if a is None and r is None:
         return None
-    return max(a or 0.0, (r or 0.0) * abs(ref))
+    return (a or 0.0, r or 0.0)
+
+
+def tolerance(tol: dict | None, ref: float) -> float | None:
+    parts = _tol_parts(tol)
+    if parts is None:
+        return None
+    return max(parts[0], parts[1] * abs(ref))
+
+
+def within(a, b, abs_tol: float, rel_tol: float) -> bool:
+    """Whether `|a - b| <= max(abs_tol, rel_tol * max(|a|, |b|))` (TOA 14.2), matching
+    `toa_repo::compare::within` and `within_num`, with no extra slack."""
+    if isinstance(a, float) and isinstance(b, float):
+        if a == b:
+            return True
+        if abs_tol == 0.0 and rel_tol == 0.0:
+            return False
+        diff = abs(a - b)
+        bound = rel_tol * max(abs(a), abs(b))
+        if math.isfinite(diff) and math.isfinite(bound):
+            return diff <= max(abs_tol, bound)
+        diff = abs(a * 0.5 - b * 0.5)
+        return diff <= max(abs_tol * 0.5, (rel_tol * 0.5) * max(abs(a), abs(b)))
+    fa, fb = Fraction(a), Fraction(b)
+    if fa == fb:
+        return True
+    if abs_tol == 0.0 and rel_tol == 0.0:
+        return False
+    return abs(fa - fb) <= max(Fraction(abs_tol), Fraction(rel_tol) * max(abs(fa), abs(fb)))
 
 
 def metric_defs(model, tbn: str | None) -> dict[str, dict]:
@@ -209,11 +249,32 @@ def record_library(model, rec: dict) -> str:
     return best["library"]
 
 
+_ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
+
+
+def canonical_address(address: str) -> str:
+    """Canonical form of a git address for equivalence (TOA 5.1): host in ASCII lower case and
+    a trailing `/` removed, matching `toa_core::source::same_address`."""
+    a = address[:-1] if address.endswith("/") else address
+    if "://" not in a:
+        return a
+    scheme, rest = a.split("://", 1)
+    auth, _, path = rest.partition("/")
+    if "@" in auth:
+        user, hp = auth.rsplit("@", 1)
+        auth = f"{user}@{hp.translate(_ASCII_LOWER)}"
+    else:
+        auth = auth.translate(_ASCII_LOWER)
+    return f"{scheme}://{auth}/{path}"
+
+
 def source_of(model, rec: dict) -> str:
-    """The repository a record counts for: the address of its `record_library`, else its key."""
+    """The repository a record counts for: the canonical address (TOA 5.1) of its `record_library`,
+    else its key."""
     key = record_library(model, rec)
     lib = model.index.library(key) if key else None
-    return (lib or {}).get("address") or key or ""
+    addr = (lib or {}).get("address")
+    return canonical_address(addr) if isinstance(addr, str) and addr else (key or "")
 
 
 def build_groups(model) -> list[dict]:
@@ -257,7 +318,7 @@ def build_groups(model) -> list[dict]:
         for mid in metric_names if kind != EVD.MC else ():
             vals = []
             for n in names:
-                v = _num(mets[n].get(mid))
+                v = _exact_num(mets[n].get(mid))
                 if v is not None:
                     vals.append({"record": n, "value": v, "source": sources[n], "library": libraries[n]})
             md = defs.get(mid) or {}
@@ -279,15 +340,24 @@ def build_groups(model) -> list[dict]:
             }
             if vals:
                 xs = [v["value"] for v in vals]
+                lo, hi = min(xs), max(xs)
                 med = median(xs)
-                spread = max(xs) - min(xs)
-                tol = tolerance(md.get(METRIC.TOLERANCE), max(abs(min(xs)), abs(max(xs))))
-                row.update(median=med, min=min(xs), max=max(xs), spread=spread, tol_value=tol)
+                if not math.isfinite(med):
+                    # The sum of two finite middle values can overflow before division.
+                    med = median(x * 0.5 for x in xs) * 2
+                spread = hi - lo if type(lo) is type(hi) else float(Fraction(hi) - Fraction(lo))
+                parts = _tol_parts(md.get(METRIC.TOLERANCE))
+                tol = max(parts[0], parts[1] * max(abs(lo), abs(hi))) if parts is not None else None
+                # Display fields can exceed binary64. Keep the JSON valid and decide
+                # agreement from the original inputs, never from rounded summaries.
+                row.update(median=med, min=lo, max=hi,
+                           spread=spread if math.isfinite(spread) else None,
+                           tol_value=tol if tol is not None and math.isfinite(tol) else None)
                 if len(names) >= 2:
                     if row["missing"]:
                         row["agree"], row["disagree"] = False, True
-                    elif tol is not None and len(vals) >= 2:
-                        row["agree"] = spread <= tol + EPS
+                    elif parts is not None and len(vals) >= 2:
+                        row["agree"] = within(lo, hi, parts[0], parts[1])
                         row["disagree"] = not row["agree"]
             metrics.append(row)
         verdict = None

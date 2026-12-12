@@ -86,7 +86,7 @@ class INDEX:
     NEWER = "newer"             # the newer versions of 7.5, from the latest marks
     MARKED_BY = "marked_by"     # in an item of `newer`: the libraries that mark it latest
     TOGETHER = "together"       # in an item of `newer`: the libraries that hold both
-    DEPS_CHANGED = "dependencies_changed"   # in an item of `newer`: its dependencies differ
+    DEPS_CHANGED = "dependencies_changed"   # in an item of `newer`: whether its dependencies differ (bool or None)
     # on an object: the same files without a declared lineage (8.3), computed by the index:
     # `earlier`, `later` (with `basis` library or dates, by first_seen), `common`; in index.json,
     # the numbers it used

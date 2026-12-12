@@ -81,8 +81,19 @@ function recordedVsFile(stats, p) {
   return diff;
 }
 
-/** Two values of a metric agree within its tolerance (TOA 14.2): |a − b| ≤ max(abs, rel × max(|a|, |b|)). */
-const tolOf = (tol, a, b) => Math.max(Number((tol || {}).abs) || 0, (Number((tol || {}).rel) || 0) * Math.max(Math.abs(a), Math.abs(b)));
+/** Two values of a metric agree within its tolerance (TOA 14.2): |a − b| ≤ max(abs, rel × max(|a|, |b|)).
+ *  Matches `toa_repo::compare::within`, with no extra slack. */
+export function withinTolerance(a, b, tol) {
+  if (a === b) return true;
+  const abs = Number((tol || {}).abs) || 0;
+  const rel = Number((tol || {}).rel) || 0;
+  if (abs === 0 && rel === 0) return false;
+  const diff = Math.abs(a - b);
+  const mag = Math.max(Math.abs(a), Math.abs(b));
+  const bound = rel * mag;
+  if (Number.isFinite(diff) && Number.isFinite(bound)) return diff <= Math.max(abs, bound);
+  return Math.abs(a * 0.5 - b * 0.5) <= Math.max(abs * 0.5, (rel * 0.5) * mag);
+}
 
 /** Two records of the same inputs, sample by sample (TOA 16.4): over the samples both hold, each
  *  metric given by both within its tolerance, one given by one only disagreeing, one given by
@@ -102,7 +113,7 @@ export function compare(a, b, pa, pb, defs) {
       const ia = pa.metrics.indexOf(m), ib = pb.metrics.indexOf(m);
       const x = ia < 0 ? null : ra.vals[ia], y = ib < 0 ? null : rb.vals[ib];
       if (x === null && y === null) continue;
-      if (x === null || y === null || Math.abs(x - y) > tolOf((defs[m] || {}).tolerance, x, y) + 1e-300) diffs.push({ k: ra.k, m, x, y });
+      if (x === null || y === null || !withinTolerance(x, y, (defs[m] || {}).tolerance)) diffs.push({ k: ra.k, m, x, y });
       else values++;
     }
   }

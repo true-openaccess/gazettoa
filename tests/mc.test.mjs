@@ -66,6 +66,28 @@ test("two records of the same inputs, sample by sample over the samples both hol
   assert.deepEqual(d.diffs.map(x => [x.k, x.m]), [[1, "d"], [2, "t"]]);
 });
 
+test("sample-by-sample tolerance has no fixed slack and matches TOA 14.2", () => {
+  const defs = {
+    v: { tolerance: { abs: 0.0002 } },
+    r: { tolerance: { rel: 0.5 } },
+    z: { tolerance: { abs: 0 } },
+  };
+  const a = parseSamples("sample,v,r,z\n1,0.0017,1.0,0.0\n2,0.0,1.0,1.0\n");
+  // slightly below and exact boundary agree
+  const ok = parseSamples("sample,v,r,z\n1,0.0018999999999,2.0,0.0\n2,0.0002,1.9999999999995,1.0\n");
+  assert.equal(compare(run(), run({ name: "evd_ok" }), a, ok, defs).verdict, "agree");
+  // report 5a value: 0.0017 vs 0.0019000000005 with abs=0.0002 disagrees
+  const over = parseSamples("sample,v,r,z\n1,0.0019000000005,2.0,0.0\n");
+  const rOver = compare(run(), run({ name: "evd_over" }), a, over, defs);
+  assert.equal(rOver.verdict, "disagree");
+  assert.deepEqual(rOver.diffs.map(x => [x.k, x.m]), [[1, "v"]]);
+  // zero tolerance rejects subnormal difference (previously masked by +1e-300)
+  const sub = parseSamples("sample,v,r,z\n1,0.0017,1.0,5.0e-324\n");
+  const rSub = compare(run(), run({ name: "evd_sub" }), a, sub, defs);
+  assert.equal(rSub.verdict, "disagree");
+  assert.deepEqual(rSub.diffs.map(x => [x.k, x.m]), [[1, "z"]]);
+});
+
 test("no sample in common, or no value compared, is insufficient evidence", () => {
   const a = parseSamples(CSV);
   const far = parseSamples("sample,d,t\n7,0.0,1.0e-10\n");

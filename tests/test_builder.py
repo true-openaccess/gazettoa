@@ -29,7 +29,7 @@ from gaze import config, fields, plan, repro  # noqa: E402
 from gaze import selection as selmod  # noqa: E402
 from gaze import symbols as symmod  # noqa: E402
 from gaze.build import build  # noqa: E402
-from gaze.index import Index, IndexError_, read  # noqa: E402
+from gaze.index import Index, IndexError_, read, shard_of  # noqa: E402
 from gaze.views import Model  # noqa: E402
 
 DATA = GAZE / "tests" / "data" / "examples-index"
@@ -294,6 +294,143 @@ class LatestMarks(unittest.TestCase):
         self.assertEqual((groups[CMOS_COPY]["heads"], groups[CMOS_COPY]["marked"]), ([CMOS_COPY], False))
         self.assertEqual(groups[CMOS]["name"], "inv/cmos")
 
+    def test_newer_preserves_tristate_dependencies_changed_and_removed_entry_points(self):
+        # 3b: confirmed removal record without old manifest emits dependencies_changed: null;
+        # builder and offline JSON must preserve True / False / None and remain compatible with old boolean indexes
+        p_removed = "tpl_" + "a" * 40
+        p_changed = "tpl_" + "b" * 40
+        p_same = "tpl_" + "c" * 40
+        p_missing_key = "tpl_" + "d" * 40
+        succ = "tpl_" + "e" * 40
+        lib_obj = "lib_" + "f" * 40
+
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, True)
+        inst = d / "instance"
+        inst.mkdir()
+        (inst / "workspace.source.jsonl").write_bytes(b'{"toa": "source/2"}\n')
+        idx_dir = d / "index"
+        (idx_dir / "libraries").mkdir(parents=True)
+        lib_rec = {
+            "key": "official", "branch": "main", "address": "https://example.org/official.git",
+            "objects": [p_changed, p_same, p_missing_key, succ, lib_obj],
+            "removed": [p_removed], "includes": [], "problems": [],
+        }
+        (idx_dir / "libraries" / "official.json").write_bytes((json.dumps(lib_rec) + "\n").encode("utf-8"))
+        (idx_dir / "index.json").write_bytes((json.dumps({
+            "toa-index": 4, "tool": "toa 0.2.2", "standard": "0.2", "built": DAY1,
+            "libraries": [{"key": "official", "branch": "main", "address": "https://example.org/official.git"}],
+        }) + "\n").encode("utf-8"))
+        objs = {
+            p_removed: {
+                "toa-index": 4, "name": p_removed, "prefix": "tpl", "present": False, "first_seen": DAY1,
+                "history": {"listed": []},
+                "removals": [{"library": "official", "path": f"tpl/{p_removed}.removed.json", "first_seen": DAY2,
+                              "valid": True, "confirmed": True,
+                              "record": {"toa": "removed/2", "object": p_removed, "label": "old-plan.g1", "reason": "replaced"}}],
+                "depended_by": [{"name": lib_obj, "at": "toa.yaml:dependencies/toa/0"}],
+                "referenced_by": [], "base_by": [succ],
+                "newer": [{"name": succ, "marked_by": ["official"], "together": [], "dependencies_changed": None}],
+            },
+            p_changed: {
+                "toa-index": 4, "name": p_changed, "prefix": "tpl", "present": True, "valid": True, "first_seen": DAY1,
+                "manifest": {"toa": 1, "type": "tpl", "title": "changed deps"}, "type_file": {"configs": {}, "tests": []},
+                "locations": [{"library": "official", "path": p_changed, "first_seen": DAY1, "label": "plan-changed.g1"}],
+                "newer": [{"name": succ, "marked_by": ["official"], "together": ["official"], "dependencies_changed": True}],
+            },
+            p_same: {
+                "toa-index": 4, "name": p_same, "prefix": "tpl", "present": True, "valid": True, "first_seen": DAY1,
+                "manifest": {"toa": 1, "type": "tpl", "title": "same deps"}, "type_file": {"configs": {}, "tests": []},
+                "locations": [{"library": "official", "path": p_same, "first_seen": DAY1, "label": "plan-same.g1"}],
+                "newer": [{"name": succ, "marked_by": ["official"], "together": ["official"], "dependencies_changed": False}],
+            },
+            p_missing_key: {
+                "toa-index": 4, "name": p_missing_key, "prefix": "tpl", "present": True, "valid": True, "first_seen": DAY1,
+                "manifest": {"toa": 1, "type": "tpl", "title": "omitted key"}, "type_file": {"configs": {}, "tests": []},
+                "locations": [{"library": "official", "path": p_missing_key, "first_seen": DAY1, "label": "plan-omit.g1"}],
+                "newer": [{"name": succ, "marked_by": ["official"], "together": ["official"]}],
+            },
+            succ: {
+                "toa-index": 4, "name": succ, "prefix": "tpl", "present": True, "valid": True, "first_seen": DAY2,
+                "manifest": {"toa": 1, "type": "tpl", "title": "new plan", "base": p_removed},
+                "type_file": {"configs": {}, "tests": []},
+                "base": [p_removed],
+                "history": {"listed": [p_removed], "verified": [p_removed], "declared": [], "state": "verified", "generation": 2},
+                "locations": [{"library": "official", "path": succ, "first_seen": DAY2, "label": "new-plan.g2", "latest": True}],
+            },
+            lib_obj: {
+                "toa-index": 4, "name": lib_obj, "prefix": "lib", "present": True, "valid": True, "first_seen": DAY1,
+                "manifest": {"toa": 1, "type": "lib", "title": "release", "dependencies": {"toa": [p_removed]}},
+                "type_file": {"members": {}},
+                "locations": [{"library": "official", "path": lib_obj, "first_seen": DAY1, "label": "rel.g1"}],
+            },
+        }
+        for name, o in objs.items():
+            p = idx_dir / "objects" / shard_of(name) / f"{name}.json"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes((json.dumps(o) + "\n").encode("utf-8"))
+
+        m = Model(read(idx_dir), config.Config())
+        self.assertIsNone(m.newer(p_removed)[0]["dependencies_changed"])
+        self.assertIs(m.newer(p_changed)[0]["dependencies_changed"], True)
+        self.assertIs(m.newer(p_same)[0]["dependencies_changed"], False)
+        self.assertIsNone(m.newer(p_missing_key)[0]["dependencies_changed"])
+
+        out = d / "site"
+        build(inst, idx_dir, out, built=DAY2, offline=True)
+
+        v_rem = load(obj_file(out, p_removed))
+        self.assertFalse(v_rem["present"])
+        self.assertEqual(v_rem["removals"][0]["confirmed"], True)
+        self.assertEqual(v_rem["newer"], [{"name": succ, "libraries": ["official"], "together": [], "dependencies_changed": None}])
+        self.assertIn(succ, v_rem["names"])
+        self.assertIs(load(obj_file(out, p_changed))["newer"][0]["dependencies_changed"], True)
+        self.assertIs(load(obj_file(out, p_same))["newer"][0]["dependencies_changed"], False)
+        self.assertIsNone(load(obj_file(out, p_missing_key))["newer"][0]["dependencies_changed"])
+
+        # removed object is reachable from the library page's removed table, search.json, and downstream/successor pages
+        lib_page = load(out / "data" / "lib" / "official.json")
+        self.assertEqual([r["name"] for r in lib_page["removed_objects"]], [p_removed])
+        search = load(out / "data" / "search.json")
+        self.assertTrue(any(e["n"] == p_removed and e["x"] == 0 for e in search))
+        self.assertIn(p_removed, load(obj_file(out, succ))["names"])
+        self.assertIn(p_removed, load(obj_file(out, lib_obj))["names"])
+
+        # interop with the real CLI 3b index excerpt: confirmed removal keeps newer with dependencies_changed: null;
+        # unconfirmed removal control keeps newer: []
+        c_old = "ckt_9a3840bea7b49001fd86ff6475708ccb51d07d49"
+        c_new = "ckt_e623954d265336f9c50a12616dd0351bc0b5aaf1"
+        c_unconf = "ckt_" + "9" * 40
+        cli_idx = Index(
+            root=Path("."), meta={},
+            libraries=[{"key": "mine", "branch": "main", "address": "https://example.org/mine.git",
+                        "objects": [c_new], "removed": [c_old, c_unconf]}],
+            objects={
+                c_old: {
+                    "name": c_old, "prefix": "ckt", "present": False, "first_seen": DAY1,
+                    "removals": [{"library": "mine", "path": f"ckt/{c_old}.removed.json", "first_seen": DAY2,
+                                  "valid": True, "confirmed": True, "record": {"toa": "removed/2", "object": c_old}}],
+                    "newer": [{"name": c_new, "marked_by": ["mine"], "together": [], "dependencies_changed": None}],
+                },
+                c_unconf: {
+                    "name": c_unconf, "prefix": "ckt", "present": False, "first_seen": DAY2,
+                    "removals": [{"library": "mine", "path": f"ckt/{c_unconf}.removed.json", "first_seen": DAY2,
+                                  "valid": True, "confirmed": False, "record": {"toa": "removed/2", "object": c_unconf}}],
+                    "newer": [],
+                },
+                c_new: {
+                    "name": c_new, "prefix": "ckt", "present": True, "valid": True, "first_seen": DAY2,
+                    "manifest": {"toa": 1, "type": "ckt", "title": "new"}, "type_file": {},
+                    "locations": [{"library": "mine", "path": c_new, "first_seen": DAY2, "latest": True}],
+                },
+            },
+        )
+        cm = Model(cli_idx, config.Config())
+        vc = cm.view(c_old, {}, {})
+        self.assertEqual(vc["newer"], [{"name": c_new, "libraries": ["mine"], "together": [], "dependencies_changed": None}])
+        self.assertIn(c_new, vc["names"])
+        self.assertEqual(cm.view(c_unconf, {}, {})["newer"], [])
+
 
 class Members(unittest.TestCase):
     def setUp(self):
@@ -468,8 +605,54 @@ class Groups(unittest.TestCase):
         self.assertEqual((g["verdict"], g["multi_party"]), ("disagree", False))
 
     def test_equality_is_within_tolerance(self):
-        g = self.groups(synthetic([(R1, "a", 1.0), (R2, "b", 1.1)], {"abs": 0.1}))[0]
-        self.assertEqual(g["verdict"], "agree")
+        # exact binary64 equality on both abs and rel boundaries agrees (14.2, compare.rs)
+        g = self.groups(synthetic([(R1, "a", 1.0), (R2, "b", 1.25)], {"abs": 0.25}))[0]
+        self.assertEqual((g["metrics"][0]["agree"], g["verdict"]), (True, "agree"))
+        g = self.groups(synthetic([(R1, "a", 0.0), (R2, "b", 0.0002)], {"abs": 0.0002}))[0]
+        self.assertEqual((g["metrics"][0]["agree"], g["verdict"]), (True, "agree"))
+        g = self.groups(synthetic([(R1, "a", 1.0), (R2, "b", 2.0)], {"rel": 0.5}))[0]
+        self.assertEqual((g["metrics"][0]["agree"], g["verdict"]), (True, "agree"))
+
+    def test_tolerance_has_no_fixed_slack_and_matches_cli(self):
+        # report 5a: 0.0017 V vs 0.0019000000005 V with abs=0.0002 V exceeds by 5e-13 V -> disagree
+        g = self.groups(synthetic([(R1, "a", 0.0017), (R2, "b", 0.0019000000005)], {"abs": 0.0002}))[0]
+        m = g["metrics"][0]
+        self.assertEqual((m["agree"], m["disagree"], g["verdict"], g["disagree"]), (False, True, "disagree", True))
+        self.assertEqual(m["tol_value"], 0.0002)
+        self.assertGreater(m["spread"], m["tol_value"])
+        # slightly below, exact, and slightly above the abs boundary (binary64, matching toa-repo compare.rs)
+        self.assertEqual(self.groups(synthetic([(R1, "a", 0.0017), (R2, "b", 0.0018999999999)], {"abs": 0.0002}))[0]["verdict"], "agree")
+        self.assertEqual(self.groups(synthetic([(R1, "a", 0.0), (R2, "b", 0.0002)], {"abs": 0.0002}))[0]["verdict"], "agree")
+        self.assertEqual(self.groups(synthetic([(R1, "a", 0.0), (R2, "b", 0.0002 + 1e-16)], {"abs": 0.0002}))[0]["verdict"], "disagree")
+        # relative tolerance boundary: slightly below, exact, slightly above (within 1e-12 must still disagree)
+        self.assertEqual(self.groups(synthetic([(R1, "a", 1.0), (R2, "b", 1.9999999999995)], {"rel": 0.5}))[0]["verdict"], "agree")
+        self.assertEqual(self.groups(synthetic([(R1, "a", 1.0), (R2, "b", 2.0)], {"rel": 0.5}))[0]["verdict"], "agree")
+        self.assertEqual(self.groups(synthetic([(R1, "a", 1.0), (R2, "b", 2.0000000000005)], {"rel": 0.5}))[0]["verdict"], "disagree")
+        # combined abs and rel takes max(abs, rel * max(|a|, |b|))
+        self.assertEqual(self.groups(synthetic([(R1, "a", 0.0017), (R2, "b", 0.0019000000005)], {"abs": 0.0002, "rel": 0.01}))[0]["verdict"], "disagree")
+        self.assertEqual(self.groups(synthetic([(R1, "a", 0.0017), (R2, "b", 0.0019000000005)], {"abs": 0.0002, "rel": 0.2}))[0]["verdict"], "agree")
+        # zero tolerance is exact equality (including integers beyond 2^53 and tiny floats)
+        self.assertEqual(self.groups(synthetic([(R1, "a", 1.0), (R2, "b", 1.0)], {"abs": 0}))[0]["verdict"], "agree")
+        self.assertEqual(self.groups(synthetic([(R1, "a", 1.0), (R2, "b", 1.0 + 1e-15)], {"abs": 0}))[0]["verdict"], "disagree")
+        self.assertEqual(self.groups(synthetic([(R1, "a", 0.0), (R2, "b", 5e-324)], {"abs": 0}))[0]["verdict"], "disagree")
+        self.assertEqual(self.groups(synthetic([(R1, "a", 9007199254740993), (R2, "b", 9007199254740992.0)], {"abs": 0.25}))[0]["verdict"], "disagree")
+        self.assertEqual(self.groups(synthetic([(R1, "a", 9007199254740993), (R2, "b", 9007199254740992.0)], {"abs": 1.0}))[0]["verdict"], "agree")
+        # large finite numbers: half-scaling avoids overflow, matching compare.rs
+        self.assertTrue(repro.within(1.7976931348623157e+308, -1.7976931348623157e+308, 0.0, 2.0))
+        self.assertFalse(repro.within(1.7976931348623157e+308, -1.7976931348623157e+308, 0.0, 1.0))
+
+    def test_extreme_values_keep_group_json_finite(self):
+        high = sys.float_info.max
+        for a, b, rel, verdict, med in [
+            (high, high, 0.0, "agree", high),
+            (-high, high, 1.0, "disagree", 0.0),
+            (-high, high, 2.0, "agree", 0.0),
+        ]:
+            with self.subTest(a=a, b=b, rel=rel):
+                group = self.groups(synthetic([(R1, "a", a), (R2, "b", b)], {"rel": rel}))[0]
+                json.dumps(group, allow_nan=False)
+                self.assertEqual(group["verdict"], verdict)
+                self.assertEqual(group["metrics"][0]["median"], med)
 
     def test_a_metric_only_some_records_give_disagrees(self):
         g = self.groups(synthetic([(R1, "a", 1.0), (R2, "b", None, {"metrics": {"y": 2.0}})], {"abs": 0.1}))[0]
@@ -534,6 +717,135 @@ class Groups(unittest.TestCase):
         m = Model(idx, config.Config())
         m.seen = {"objects": {R2: {"seen": DAY1, "places": {"fork": DAY2, "b": DAY1}}}, "notes": {}}
         self.assertEqual(repro.record_library(m, idx.objects[R2]), "b")
+
+    def test_multi_party_uses_5_1_address_equivalence(self):
+        # report 5b: two branches of the same repository differing by a trailing `/` count as one party
+        idx = synthetic([(R1, "alice-main", 0.0017), (R2, "alice-checks", 0.00175)], {"abs": 0.0002})
+        idx.libraries = [
+            {"key": "alice-main", "branch": "main", "address": "https://example.org/alice.git"},
+            {"key": "alice-checks", "branch": "checks", "address": "https://example.org/alice.git/"},
+        ]
+        g = self.groups(idx)[0]
+        self.assertEqual(g["sources"], ["https://example.org/alice.git"])
+        self.assertEqual((g["multi_party"], g["metrics"][0]["sources"], g["metrics"][0]["multi_party"]), (False, 1, False))
+        self.assertEqual(g["verdict"], "agree")
+
+        # host case and trailing `/` on https and ssh (with user and port) are equivalent (5.1)
+        idx.libraries[1]["address"] = "https://Example.ORG/alice.git/"
+        g = self.groups(idx)[0]
+        self.assertEqual((g["sources"], g["multi_party"]), (["https://example.org/alice.git"], False))
+        idx.libraries = [
+            {"key": "alice-main", "branch": "main", "address": "ssh://Alice@Example.ORG:22/org/repo.git/"},
+            {"key": "alice-checks", "branch": "checks", "address": "ssh://Alice@example.org:22/org/repo.git"},
+        ]
+        g = self.groups(idx)[0]
+        self.assertEqual((g["sources"], g["multi_party"]), (["ssh://Alice@example.org:22/org/repo.git"], False))
+
+        # mc groups follow the same repository equivalence rule
+        mc_idx = synthetic([
+            (R1, "alice-main", None, {"kind": "mc", "conditions": {"statistics": {"method": "mismatch", "sampling": "lds", "points": 10, "seed": 1, "mode": "batch"}},
+                                      "metrics": {"x": {"n": 10, "failed": 0, "mean": 1.0, "sigma": 0.1, "min": 0.9, "max": 1.1}}}),
+            (R2, "alice-checks", None, {"kind": "mc", "conditions": {"statistics": {"method": "mismatch", "sampling": "lds", "points": 10, "seed": 1, "mode": "each"}},
+                                        "metrics": {"x": {"n": 10, "failed": 0, "mean": 1.0, "sigma": 0.1, "min": 0.9, "max": 1.1}}}),
+        ], {"abs": 0.1})
+        mc_idx.libraries = [
+            {"key": "alice-main", "branch": "main", "address": "https://example.org/alice.git"},
+            {"key": "alice-checks", "branch": "checks", "address": "https://Example.ORG/alice.git/"},
+        ]
+        mg = self.groups(mc_idx)[0]
+        self.assertEqual((mg["sources"], mg["multi_party"], mg["metrics"][0]["sources"], mg["metrics"][0]["multi_party"]),
+                         (["https://example.org/alice.git"], False, 1, False))
+
+        # path case is significant (5.1) and distinct repositories count as two parties
+        idx.libraries = [
+            {"key": "alice-main", "branch": "main", "address": "https://example.org/Alice.git"},
+            {"key": "alice-checks", "branch": "checks", "address": "https://example.org/alice.git"},
+        ]
+        g = self.groups(idx)[0]
+        self.assertEqual((len(g["sources"]), g["multi_party"], g["metrics"][0]["sources"]), (2, True, 2))
+        idx.libraries = [
+            {"key": "alice-main", "branch": "main", "address": "https://example.org/alice.git"},
+            {"key": "alice-checks", "branch": "checks", "address": "https://example.org/bob.git"},
+        ]
+        g = self.groups(idx)[0]
+        self.assertEqual((g["sources"], g["multi_party"], g["metrics"][0]["sources"], g["metrics"][0]["multi_party"]),
+                         (["https://example.org/alice.git", "https://example.org/bob.git"], True, 2, True))
+
+        # duplicate record: the same record object copied across two different repositories counts once
+        dup = synthetic([(R1, "alice", 0.0017)], {"abs": 0.0002})
+        dup.libraries = [
+            {"key": "alice", "branch": "main", "address": "https://example.org/alice.git"},
+            {"key": "bob", "branch": "main", "address": "https://example.org/bob.git"},
+        ]
+        dup.objects[R1]["locations"].append({"library": "bob", "path": R1, "first_seen": DAY2})
+        dg = self.groups(dup)[0]
+        self.assertEqual((dg["sources"], dg["multi_party"], dg["metrics"][0]["sources"], dg["metrics"][0]["multi_party"]),
+                         (["https://example.org/alice.git"], False, 1, False))
+        # plus a second record also in alice: R1 still counts for alice, so still 1 party
+        dup2 = synthetic([(R1, "alice", 0.0017), (R2, "alice", 0.00175)], {"abs": 0.0002})
+        dup2.libraries = [
+            {"key": "alice", "branch": "main", "address": "https://example.org/alice.git"},
+            {"key": "bob", "branch": "main", "address": "https://example.org/bob.git"},
+        ]
+        dup2.objects[R1]["locations"].append({"library": "bob", "path": R1, "first_seen": DAY2})
+        dg2 = self.groups(dup2)[0]
+        self.assertEqual((dg2["sources"], dg2["multi_party"], dg2["metrics"][0]["sources"]),
+                         (["https://example.org/alice.git"], False, 1))
+
+    def test_offline_page_data_for_5a_and_5b(self):
+        # verify generated data/obj/.../evd_*.json and data/site.json end to end in offline mode
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, True)
+        inst = d / "instance"
+        inst.mkdir()
+        (inst / "workspace.source.jsonl").write_bytes(b'{"toa": "source/2"}\n')
+        idx_dir = d / "index"
+        dut, tbn = "ckt_" + "1" * 40, "tbn_" + "2" * 40
+        libs = [
+            {"key": "alice-main", "branch": "main", "address": "https://example.org/alice.git", "objects": [dut, tbn, R1], "removed": [], "includes": [], "problems": []},
+            {"key": "alice-checks", "branch": "checks", "address": "https://example.org/alice.git/", "objects": [R2], "removed": [], "includes": [], "problems": []},
+        ]
+        (idx_dir / "libraries").mkdir(parents=True)
+        for lib in libs:
+            (idx_dir / "libraries" / f"{lib['key']}.json").write_bytes((json.dumps(lib) + "\n").encode("utf-8"))
+        (idx_dir / "index.json").write_bytes((json.dumps({
+            "toa-index": 4, "tool": "toa 0.2.2", "standard": "0.2", "built": DAY1,
+            "libraries": [{"key": l["key"], "branch": l["branch"], "address": l["address"]} for l in libs],
+        }) + "\n").encode("utf-8"))
+        objs = {
+            tbn: {"toa-index": 4, "name": tbn, "prefix": "tbn", "present": True, "valid": True, "first_seen": DAY1,
+                  "manifest": {"toa": 1, "type": "tbn", "title": "offset"}, "type_file": {
+                      "ifc": "ifc_" + "3" * 40, "metrics": [{"id": "offset", "unit": "V", "better": "lower", "tolerance": {"abs": 0.0002}}]},
+                  "locations": [{"library": "alice-main", "path": tbn, "first_seen": DAY1}]},
+            dut: {"toa-index": 4, "name": dut, "prefix": "ckt", "present": True, "valid": True, "first_seen": DAY1,
+                  "manifest": {"toa": 1, "type": "ckt", "title": "dut"}, "type_file": {"ifc": "ifc_" + "3" * 40},
+                  "locations": [{"library": "alice-main", "path": dut, "first_seen": DAY1}]},
+            R1: {"toa-index": 4, "name": R1, "prefix": "evd", "present": True, "valid": True, "first_seen": DAY1,
+                 "manifest": {"toa": 1, "type": "evd", "title": "r1"}, "type_file": {
+                     "kind": "sim", "dut": dut, "tbn": tbn, "conditions": {"parameters": {"vdd": 1.8}},
+                     "environment": {"simulator": {"name": "ngspice", "version": "44.2"}}, "metrics": {"offset": 0.0017}},
+                 "locations": [{"library": "alice-main", "path": R1, "first_seen": DAY1}]},
+            R2: {"toa-index": 4, "name": R2, "prefix": "evd", "present": True, "valid": True, "first_seen": DAY1,
+                 "manifest": {"toa": 1, "type": "evd", "title": "r2"}, "type_file": {
+                     "kind": "sim", "dut": dut, "tbn": tbn, "conditions": {"parameters": {"vdd": 1.8}},
+                     "environment": {"simulator": {"name": "ngspice", "version": "44.2"}}, "metrics": {"offset": 0.0019000000005}},
+                 "locations": [{"library": "alice-checks", "path": R2, "first_seen": DAY1}]},
+        }
+        for name, o in objs.items():
+            p = idx_dir / "objects" / shard_of(name) / f"{name}.json"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes((json.dumps(o) + "\n").encode("utf-8"))
+        out = d / "site"
+        build(inst, idx_dir, out, built=DAY2, offline=True)
+        for rec in (R1, R2):
+            v = load(obj_file(out, rec))
+            g = v["group"]
+            m = g["metrics"][0]
+            self.assertEqual((m["agree"], m["disagree"], g["verdict"], g["disagree"]), (False, True, "disagree", True))
+            self.assertEqual((g["sources"], g["multi_party"], m["sources"], m["multi_party"]),
+                             (["https://example.org/alice.git"], False, 1, False))
+        site = load(out / "data" / "site.json")
+        self.assertEqual((site["counts"]["groups"], site["counts"]["disagree"], site["counts"]["multi_party"]), (1, 1, 0))
 
     def test_the_demo(self):
         groups = self.groups(read(DATA))
